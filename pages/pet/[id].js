@@ -232,7 +232,7 @@ export default function PetDetail({ pet }) {
               {pet.reason_for_adoption && (
                 <div style={{ background: '#FFF9E6', borderRadius: 14, padding: isMobile ? '14px' : '20px', border: '1.5px solid #FFD23F', marginBottom: 16 }}>
                   <div style={{ fontSize: 13, fontWeight: 800, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>💛 Reason for Adoption</div>
-                  <p style={{ margin: 0, fontSize: isMobile ? 14 : 15, color: '#374151', lineHeight: 1.75, fontWeight: 500 }}>{pet.reason_for_adoption}</p>
+                  {renderDescription(pet.reason_for_adoption, isMobile ? 14 : 15)}
                 </div>
               )}
 
@@ -240,7 +240,7 @@ export default function PetDetail({ pet }) {
               {pet.other_info && (
                 <div style={{ background: '#F0F8FF', borderRadius: 14, padding: isMobile ? '14px' : '20px', border: '1.5px solid #38BDF8', marginBottom: 16 }}>
                   <div style={{ fontSize: 13, fontWeight: 800, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>ℹ️ Additional Info</div>
-                  <p style={{ margin: 0, fontSize: isMobile ? 14 : 15, color: '#374151', lineHeight: 1.75, fontWeight: 500 }}>{pet.other_info}</p>
+                  {renderDescription(pet.other_info, isMobile ? 14 : 15)}
                 </div>
               )}
 
