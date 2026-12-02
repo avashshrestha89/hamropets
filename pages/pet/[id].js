@@ -22,6 +22,42 @@ export async function getServerSideProps({ params }) {
   return { props: { pet: data } }
 }
 
+// Shows the owner's description the way they typed it: paragraphs, headings, bullet lines, clickable links.
+function renderDescription(text, fontSize) {
+  const BULLET = /^[•·▪●\-\*]\s+/
+  const linkify = (str) => String(str).split(/(https?:\/\/[^\s]+)/g).map((part, j) => (
+    j % 2 === 1
+      ? <a key={j} href={part} target="_blank" rel="noopener noreferrer nofollow ugc" style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'underline' }}>{part}</a>
+      : part
+  ))
+  const base = { fontSize, color: '#374151', lineHeight: 1.75, fontWeight: 500, overflowWrap: 'anywhere' }
+  const blocks = String(text || '').replace(/\r/g, '').trim().split(/\n\s*\n/).filter(Boolean)
+  return blocks.map((block, i) => {
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean)
+    return (
+      <div key={i} style={{ margin: i === 0 ? 0 : '14px 0 0' }}>
+        {lines.map((line, k) => {
+          if (BULLET.test(line)) {
+            const body = line.replace(BULLET, '')
+            const c = body.indexOf(':')
+            const label = c > 0 && c < 70 ? body.slice(0, c + 1) : ''
+            return (
+              <div key={k} style={{ ...base, display: 'flex', gap: 8, marginTop: k === 0 ? 0 : 6 }}>
+                <span aria-hidden="true" style={{ color: '#58CC02', fontWeight: 900, flexShrink: 0 }}>•</span>
+                <span style={{ minWidth: 0 }}>{label ? <strong style={{ color: '#1A1A1A', fontWeight: 800 }}>{label}</strong> : null}{linkify(label ? body.slice(c + 1) : body)}</span>
+              </div>
+            )
+          }
+          const isHeading = lines.length > 1 && k === 0 && line.length < 90 && /[:：]$/.test(line)
+          return (
+            <p key={k} style={{ ...base, margin: k === 0 ? 0 : '6px 0 0', ...(isHeading ? { color: '#1A1A1A', fontWeight: 800, fontSize: fontSize + 1 } : {}) }}>{linkify(line)}</p>
+          )
+        })}
+      </div>
+    )
+  })
+}
+
 export default function PetDetail({ pet }) {
   const [isMobile, setIsMobile] = useState(false)
   const [activePhoto, setActivePhoto] = useState(0)
@@ -189,7 +225,7 @@ export default function PetDetail({ pet }) {
              {/* Description */}
               <div style={{ background: '#FAFAFA', borderRadius: 14, padding: isMobile ? '14px' : '20px', border: '1.5px solid #E5E7EB', marginBottom: 16 }}>
                 <div style={{ fontSize: 13, fontWeight: 800, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>About {pet.pet_name}</div>
-                <p style={{ margin: 0, fontSize: isMobile ? 14 : 15, color: '#374151', lineHeight: 1.75, fontWeight: 500 }}>{pet.description}</p>
+                {renderDescription(pet.description, isMobile ? 14 : 15)}
               </div>
 
               {/* Reason for Adoption */}
