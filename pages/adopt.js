@@ -226,17 +226,17 @@ export default function Adopt({ pets }) {
           <h1 style={{ fontSize: isMobile ? 28 : 40, fontWeight: 900, color: '#1A1A1A', margin: '0 0 6px', letterSpacing: -1 }}>Find Your Pet</h1>
           <p style={{ color: '#6B7280', marginBottom: 24, fontSize: isMobile ? 14 : 15, fontWeight: 500 }}>All listings reviewed · Adoption is always free · Updated daily</p>
 
-          {/* LED REACH BANNER */}
-          <button type="button" className={'hp-led' + (ledPaused ? ' is-paused' : '')} onClick={() => setLedPaused(p => !p)} aria-pressed={ledPaused} aria-label="400K+ views a month. Nepal's number 1 pet platform by reach. Press to pause or play the scrolling banner." style={{ marginBottom: 24 }}>
-            <span className="hp-led-track" aria-hidden="true">
-              <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
-              <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
-              <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
-              <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
-            </span>
-          </button>
-
         </div>
+
+      {/* LED REACH BANNER, full width */}
+      <button type="button" className={'hp-led' + (ledPaused ? ' is-paused' : '')} onClick={() => setLedPaused(p => !p)} aria-pressed={ledPaused} aria-label="400K+ views a month. Nepal's number 1 pet platform by reach. Press to pause or play the scrolling banner." style={{ margin: 0, borderRadius: 0, borderLeft: 0, borderRight: 0, borderTopWidth: 3, borderBottomWidth: 3, boxShadow: 'inset 0 3px 0 #FFD23F, inset 0 -3px 0 #FFD23F' }}>
+        <span className="hp-led-track" aria-hidden="true">
+          <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+          <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+          <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+          <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+        </span>
+      </button>
 
       {/* FULL WIDTH AUTO SCROLLER BANNER */}
       <div style={{ width: '100%', borderBottom: '3px solid #1A1A1A' }}>
