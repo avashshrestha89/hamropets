@@ -77,6 +77,7 @@ const SWOR_BANNER_POSTER = ''; // e.g. '/swor-banner.jpg'
 export default function Home({ featuredLostPets, featuredPets,featuredVets, featuredWalkers, lostFoundPets, starPets, starWalker, superPet, superPet2, urgentLostPets }) {
   const [isMobile, setIsMobile] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [ledPaused, setLedPaused] = useState(false)
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 768)
@@ -315,6 +316,14 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
                 a Loving Home 🐾
               </h1>
 <h2 style={{ color: '#374151', fontSize: isMobile ? 15 : 17, lineHeight: 1.7, fontWeight: 500, fontFamily: "'DM Sans', sans-serif", margin: '0 0 16px' }}>Nepal's first pet platform for free dog adoption, verified dog walking, cage-free pet sitting and vet directory across Kathmandu Valley. 1000+ pets rehomed since 2018.</h2>
+<button type="button" className={'hp-led' + (ledPaused ? ' is-paused' : '')} onClick={() => setLedPaused(p => !p)} aria-pressed={ledPaused} aria-label="400K+ views a month. Nepal's number 1 pet platform by reach. Press to pause or play the scrolling banner.">
+  <span className="hp-led-track" aria-hidden="true">
+    <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+    <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+    <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+    <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+  </span>
+</button>
 <div className="hp-cta-row">
   <Link href="/adopt" className="hp-cta hp-cta-primary">
     <span className="hp-cta-title">🐾 Find a Pet</span>
