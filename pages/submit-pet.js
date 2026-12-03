@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import PhotoGuide from '../components/PhotoGuide'
 
 const translations = {
   en: {
@@ -614,6 +615,7 @@ if (paidSubmitted) {
                     <div style={{ fontSize: 15, color: '#374151', fontWeight: 500, lineHeight: 1.6, padding: '14px', background: '#FFF9E6', borderRadius: 12, border: '1.5px solid #FFD23F' }}>
                       {lang === 'ne' ? `${petName} को फोटो अपलोड गर्दा दत्तककर्ताले उनीहरूलाई तुरुन्त माया गर्छन्। 📸` : `A photo of ${petName} helps adopters fall in love immediately. 📸`}
                     </div>
+                    <PhotoGuide lang={lang} isMobile={false} />
                     <div style={{ position: 'relative', border: `3px dashed ${imagePreview ? '#58CC02' : '#1A1A1A'}`, borderRadius: 16, padding: '32px', textAlign: 'center', background: imagePreview ? '#E8F9ED' : '#FAFAFA', cursor: 'pointer' }}>
                       <input type="file" accept="image/*" multiple onChange={handleImageSelect} style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }} />
                       {imagePreview ? (
@@ -851,6 +853,7 @@ if (paidSubmitted) {
                   <div style={{ fontSize: 14, color: '#374151', fontWeight: 500, lineHeight: 1.6, padding: '12px', background: '#FFF9E6', borderRadius: 12, border: '1.5px solid #FFD23F' }}>
                     {lang === 'ne' ? `${petName} को फोटो अपलोड गर्दा दत्तककर्ताले उनीहरूलाई तुरुन्त माया गर्छन्। 📸` : `A photo of ${petName} helps adopters fall in love immediately. 📸`}
                   </div>
+                  <PhotoGuide lang={lang} isMobile={true} />
                   <div style={{ position: 'relative', border: `3px dashed ${imagePreview ? '#58CC02' : '#1A1A1A'}`, borderRadius: 16, padding: '24px', textAlign: 'center', background: imagePreview ? '#E8F9ED' : '#FAFAFA', cursor: 'pointer' }}>
                     <input type="file" accept="image/*" multiple onChange={handleImageSelect} style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }} />
                     {imagePreview ? (
