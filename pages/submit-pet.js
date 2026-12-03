@@ -1066,18 +1066,20 @@ if (paidSubmitted) {
                       {
                         id: 'boost',
                         label: t('step7_boost_label'),
-                        desc: `${petName} deserves to be seen by more people. Within 24 hours, we'll create a promotional video for ${petName} with Nepali and English voiceovers, then share it across our social media platforms and 7 adoption groups.\n📱 TikTok · 50K weekly views\n📸 Instagram · 30K weekly views\n👥 Facebook · 20K weekly views\n➕ 7 adoption groups · 100K+ combined followers`,
+                        desc: `${petName} deserves to be seen by more people. Within 24 hours, we'll create a promotional video for ${petName} with Nepali and English voiceovers, then share it across our social media platforms and 7 adoption groups.\n📱 TikTok · 70K views a month\n📸 Instagram · 245K views a month\n👥 Facebook · 90K views a month\n➕ 7 adoption groups · 100K+ combined followers\n🌐 hamropets.com · 45K page views a month`,
                         descEn: `${petName} deserves to be seen by more people. Within 24 hours, we'll create a promotional video for ${petName} with Nepali and English voiceovers, then share it across our social media platforms and 7 adoption groups.`,
                         descNe: `${petName} को कुरा धेरैभन्दा धेरै मानिससम्म पुर्‍याऔँ। २४ घण्टाभित्र हामी नेपाली र अंग्रेजी आवाजसहित ${petName} को प्रचार भिडियो बनाउँछौँ र आफ्ना सामाजिक सञ्जालका साथै ७ वटा दत्तक समूहमा शेयर गर्छौँ।`,
                         price: 'NPR 299',
                         priceColor: '#244B38',
                         badge: lang === 'ne' ? '🌟 उत्कृष्ट छनोट' : '🌟 Best Value',
                         stats: [
-                          { platform: 'TikTok', stat: lang === 'ne' ? '५०K साप्ताहिक' : '50K weekly views' },
-                          { platform: 'Instagram', stat: lang === 'ne' ? '३०K साप्ताहिक' : '30K weekly views' },
-                          { platform: 'Facebook', stat: lang === 'ne' ? '२०K साप्ताहिक' : '20K weekly views' },
+                          { platform: 'TikTok', stat: lang === 'ne' ? '७०K मासिक भ्यूज' : '70K views a month' },
+                          { platform: 'Instagram', stat: lang === 'ne' ? '२४५K मासिक भ्यूज' : '245K views a month' },
+                          { platform: 'Facebook', stat: lang === 'ne' ? '९०K मासिक भ्यूज' : '90K views a month' },
                           { platform: lang === 'ne' ? '७ दत्तक समूह' : '7 adoption groups', stat: lang === 'ne' ? '१ लाख+ फलोअर' : '100K+ combined followers' },
+                          { platform: 'hamropets.com', stat: lang === 'ne' ? '४५K मासिक पेज भ्यूज' : '45K page views a month', sub: lang === 'ne' ? '६.५K+ भिजिट · Google Analytics' : '6.5K+ visits · Google Analytics' },
                         ],
+                        statsNote: lang === 'ne' ? 'पछिल्लो ३० दिन · हाम्रो आफ्नै Insights र Google Analytics बाट' : 'Last 30 days · from our own Insights and Google Analytics',
                       },
                       {
                         id: 'shield',
@@ -1230,7 +1232,8 @@ if (paidSubmitted) {
                                   const isTikTok = s.platform === 'TikTok'
                                   const isInsta = s.platform === 'Instagram'
                                   const isFB = s.platform === 'Facebook'
-                                  const isCommunity = !isTikTok && !isInsta && !isFB
+                                  const isSite = s.platform === 'hamropets.com'
+                                  const isCommunity = !isTikTok && !isInsta && !isFB && !isSite
                                   const iconSrc = isTikTok
                                     ? 'https://cdn.simpleicons.org/tiktok/000000'
                                     : isInsta
@@ -1239,10 +1242,16 @@ if (paidSubmitted) {
                                     ? 'https://cdn.simpleicons.org/facebook/1877F2'
                                     : null
                                   return (
-                                    <div key={i} style={{ background: '#FFFFFF', borderRadius: 10, padding: '8px 10px', border: '1px solid #D4E8CC' }}>
+                                    <div key={i} style={{ background: '#FFFFFF', borderRadius: 10, padding: '8px 10px', border: '1px solid #D4E8CC', gridColumn: isSite ? '1 / -1' : undefined }}>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 2 }}>
                                         {iconSrc && (
                                           <img src={iconSrc} width="13" height="13" alt="" aria-hidden="true" style={{ flexShrink: 0, display: 'block' }} />
+                                        )}
+                                        {isSite && (
+                                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#244B38" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+                                          </svg>
                                         )}
                                         {isCommunity && (
                                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
@@ -1255,10 +1264,12 @@ if (paidSubmitted) {
                                         <span style={{ fontSize: 11, color: '#667067', fontWeight: 500 }}>{s.platform}</span>
                                       </div>
                                       <div style={{ fontSize: 13, color: '#202923', fontWeight: 700 }}>{s.stat}</div>
+                                      {s.sub && <div style={{ fontSize: 11, color: '#667067', fontWeight: 500, marginTop: 2 }}>{s.sub}</div>}
                                     </div>
                                   )
                                 })}
                               </div>
+                              {tier.statsNote && <div style={{ marginTop: 8, fontSize: 11, color: '#667067', lineHeight: 1.5 }}>{tier.statsNote}</div>}
                               {/* Optional add-on */}
                               <div
                                 onClick={e => e.stopPropagation()}
