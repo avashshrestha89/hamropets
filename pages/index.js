@@ -270,13 +270,13 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
       <div style={{ minHeight: '100vh', background: '#F9FAFB', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden', width: '100%', maxWidth: '100%' }}>
 
         {/* NAV */}
-        <nav style={{ background: scrolled ? 'rgba(255,255,255,0.95)' : '#FFFFFF', backdropFilter: scrolled ? 'blur(10px)' : 'none', borderBottom: '3px solid #1A1A1A', position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, transition: 'all 0.3s ease' }}>
+        <nav style={{ background: scrolled ? 'rgba(255,255,255,0.95)' : '#FFFFFF', backdropFilter: scrolled ? 'blur(10px)' : 'none', borderBottom: '3px solid #1A1A1A', position: isMobile ? 'sticky' : 'fixed', top: 0, left: 0, right: 0, zIndex: 100, transition: 'all 0.3s ease' }}>
           <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '0 16px 0 16px' : '0 28px', height: isMobile ? 60 : 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
               <div style={{ width: isMobile ? 34 : 42, height: isMobile ? 34 : 42, borderRadius: 10, overflow: 'hidden', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A', flexShrink: 0 }}>   <img src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png" alt="HamroPets" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> </div>
               <div>
                 <div style={{ fontWeight: 900, fontSize: isMobile ? 16 : 22, color: '#1A1A1A', letterSpacing: -0.5, lineHeight: 1 }}>HamroPets</div>
-                <div style={{ fontSize: 9, color: '#2F7A00', fontWeight: 800, letterSpacing: 0.5 }}>NEPAL'S PET HOME</div>
+                <div style={{ fontSize: 9, color: '#2F7A00', fontWeight: 800, letterSpacing: 0.5, whiteSpace: 'nowrap' }}>NEPAL'S PET HOME</div>
                 {!isMobile && <div style={{ fontSize: 9, color: '#888', fontWeight: 600 }}>Brought to you by Adopt a Dog Nepal · Since 2018</div>}
               </div>
             </Link>
@@ -288,9 +288,9 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
                 <Link href="/lost-found" style={{ background: '#FEF2F2', color: '#B42318', padding: '7px 14px', borderRadius: 10, fontSize: 13, fontWeight: 800, textDecoration: 'none', border: '1.5px solid #D92D20', marginLeft: 6, whiteSpace: 'nowrap' }}>🔴 Report Missing Pet</Link>
               </div>
             )}
-            <div style={{ display: 'flex', gap: 8 }}>
-              {isMobile && <Link href="/lost-found" style={{ background: '#D92D20', color: '#fff', padding: '8px 12px', borderRadius: 12, fontSize: 12, fontWeight: 900, textDecoration: 'none', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #7F1D1D', whiteSpace: 'nowrap' }}>🔴 Report Missing</Link>}
-              <Link href="/submit-pet" style={{ background: '#58CC02', color: '#1A1A1A', padding: isMobile ? '8px 12px' : '11px 22px', borderRadius: 12, fontSize: isMobile ? 12 : 14, fontWeight: 900, textDecoration: 'none', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #166534', whiteSpace: 'nowrap' }}>+ Submit a Pet</Link>
+            <div style={{ display: 'flex', gap: isMobile ? 6 : 8 }}>
+              {isMobile && <Link href="/lost-found" style={{ background: '#D92D20', color: '#fff', padding: '8px 10px', borderRadius: 12, fontSize: 12, fontWeight: 900, textDecoration: 'none', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #7F1D1D', whiteSpace: 'nowrap' }}>🔴 Missing</Link>}
+              <Link href="/submit-pet" style={{ background: '#58CC02', color: '#1A1A1A', padding: isMobile ? '8px 10px' : '11px 22px', borderRadius: 12, fontSize: isMobile ? 12 : 14, fontWeight: 900, textDecoration: 'none', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #166534', whiteSpace: 'nowrap' }}>{isMobile ? '+ Submit Pet' : '+ Submit a Pet'}</Link>
             </div>
           </div>
         </nav>
