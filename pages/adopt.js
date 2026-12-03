@@ -27,6 +27,7 @@ export async function getServerSideProps({ query }) {
 
 export default function Adopt({ pets }) {
   const [isMobile, setIsMobile] = useState(false)
+  const [ledPaused, setLedPaused] = useState(false)
   const [species, setSpecies] = useState('All')
   const [location, setLocation] = useState('All')
 
@@ -182,6 +183,16 @@ export default function Adopt({ pets }) {
           <h1 style={{ fontSize: isMobile ? 28 : 40, fontWeight: 900, color: '#1A1A1A', margin: '0 0 6px', letterSpacing: -1 }}>Find Your Pet</h1>
           <p style={{ color: '#6B7280', marginBottom: 24, fontSize: isMobile ? 14 : 15, fontWeight: 500 }}>All listings reviewed · Adoption is always free · Updated daily</p>
 
+          {/* LED REACH BANNER */}
+          <button type="button" className={'hp-led' + (ledPaused ? ' is-paused' : '')} onClick={() => setLedPaused(p => !p)} aria-pressed={ledPaused} aria-label="400K+ views a month. Nepal's number 1 pet platform by reach. Press to pause or play the scrolling banner." style={{ marginBottom: 24 }}>
+            <span className="hp-led-track" aria-hidden="true">
+              <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+              <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+              <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+              <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
+            </span>
+          </button>
+
           {/* FILTERS */}
           <div style={{ background: '#fff', borderRadius: 16, padding: isMobile ? '16px' : '20px 24px', border: '2px solid #1A1A1A', marginBottom: 24, boxShadow: '3px 3px 0px #1A1A1A' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -246,6 +257,20 @@ export default function Adopt({ pets }) {
               <Link href="/submit-pet" style={{ background: '#58CC02', color: '#fff', padding: '13px 24px', borderRadius: 12, fontSize: 14, fontWeight: 900, textDecoration: 'none', border: '2px solid #1A1A1A', boxShadow: '3px 3px 0px #166534', display: 'inline-block' }}>+ Submit a Pet for Adoption</Link>
             </div>
           )}
+
+          {/* SWOR AI PROMO */}
+          <a href="https://sworai.com/?utm_source=hamropets&utm_medium=adopt_page&utm_campaign=cross_promo" target="_blank" rel="noopener" className="hp-promo-btn" style={{ display: 'block', textDecoration: 'none', marginTop: isMobile ? 32 : 44 }}>
+            <div className="hp-swor" style={{ borderRadius: 14, border: '2.5px solid #1A1A1A', padding: isMobile ? '16px' : '18px 22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, position: 'relative', zIndex: 1, minWidth: 0 }}>
+                <div aria-hidden="true" className="hp-wave hp-wave-lg" style={{ transform: 'scale(.7)', transformOrigin: 'left center', width: 60 }}><span /><span /><span /><span /><span /><span /><span /></div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: isMobile ? 15 : 17, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.25 }}>Swor AI: the Nepali voice behind our pet videos</div>
+                  <div style={{ fontSize: 13, color: '#E5E7EB', marginTop: 3, fontWeight: 500 }}>Turn any text into a natural Nepali voiceover in seconds.</div>
+                </div>
+              </div>
+              <div style={{ position: 'relative', zIndex: 1, background: '#FF6B35', color: '#1A1A1A', padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 12, border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0 #FFD23F', fontSize: 14, fontWeight: 900, whiteSpace: 'nowrap' }}>Try Swor AI <span className="hp-arrow" aria-hidden="true" style={{ marginLeft: 6 }}>→</span></div>
+            </div>
+          </a>
 
         </div>
 
