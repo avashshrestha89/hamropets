@@ -236,6 +236,35 @@ export default function Adopt({ pets }) {
             </span>
           </button>
 
+        </div>
+
+      {/* FULL WIDTH AUTO SCROLLER BANNER */}
+      <div style={{ width: '100%', borderBottom: '3px solid #1A1A1A' }}>
+        <AutoScroller />
+      </div>
+
+      {/* SWOR AI PROMO: bold dark band, right under the photo scroller. */}
+      <div className="hp-swor" style={{ borderBottom: '3px solid #1A1A1A' }}>
+        {SWOR_BANNER_VIDEO && (
+          <video className="hp-swor-video" autoPlay muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} poster={SWOR_BANNER_POSTER || undefined}>
+            <source src={SWOR_BANNER_VIDEO} type="video/mp4" />
+          </video>
+        )}
+        <div className="hp-swor-inner" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '26px 16px' : '34px 28px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', justifyContent: 'space-between', gap: isMobile ? 18 : 32, position: 'relative', zIndex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 16 : 22, minWidth: 0 }}>
+            <div aria-hidden="true" className="hp-wave hp-wave-lg"><span /><span /><span /><span /><span /><span /><span /></div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 11, fontWeight: 800, color: '#FFD23F', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>Also from us</div>
+              <h3 style={{ margin: 0, fontSize: isMobile ? 21 : 28, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.2 }}>Swor AI: the Nepali voice behind our pet videos</h3>
+              <p style={{ margin: '6px 0 0', fontSize: isMobile ? 14 : 16, color: '#E5E7EB', fontWeight: 500, lineHeight: 1.5 }}>Turn any text into a natural Nepali voiceover in seconds.</p>
+            </div>
+          </div>
+          <a href="https://sworai.com/?utm_source=hamropets&utm_medium=adopt_page&utm_campaign=cross_promo" target="_blank" rel="noopener" className="hp-promo-btn hp-swor-btn" style={{ flexShrink: 0, textAlign: 'center', background: '#FF6B35', color: '#1A1A1A', padding: '14px 28px', minHeight: 52, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, fontSize: isMobile ? 16 : 17, fontWeight: 900, textDecoration: 'none', border: '2.5px solid #1A1A1A', whiteSpace: 'nowrap' }}>Try Swor AI <span className="hp-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '24px 16px 28px' : '32px 28px 48px' }}>
+
           {/* FILTERS */}
           <div style={{ background: '#fff', borderRadius: 16, padding: isMobile ? '16px' : '20px 24px', border: '2px solid #1A1A1A', marginBottom: 24, boxShadow: '3px 3px 0px #1A1A1A' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -303,31 +332,6 @@ export default function Adopt({ pets }) {
 
 
         </div>
-
-      {/* FULL WIDTH AUTO SCROLLER BANNER */}
-      <div style={{ width: '100%', borderBottom: '3px solid #1A1A1A' }}>
-        <AutoScroller />
-      </div>
-
-      {/* SWOR AI PROMO: bold dark band, right under the photo scroller. */}
-      <div className="hp-swor" style={{ borderBottom: '3px solid #1A1A1A' }}>
-        {SWOR_BANNER_VIDEO && (
-          <video className="hp-swor-video" autoPlay muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} poster={SWOR_BANNER_POSTER || undefined}>
-            <source src={SWOR_BANNER_VIDEO} type="video/mp4" />
-          </video>
-        )}
-        <div className="hp-swor-inner" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '26px 16px' : '34px 28px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', justifyContent: 'space-between', gap: isMobile ? 18 : 32, position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 16 : 22, minWidth: 0 }}>
-            <div aria-hidden="true" className="hp-wave hp-wave-lg"><span /><span /><span /><span /><span /><span /><span /></div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 11, fontWeight: 800, color: '#FFD23F', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>Also from us</div>
-              <h3 style={{ margin: 0, fontSize: isMobile ? 21 : 28, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.2 }}>Swor AI: the Nepali voice behind our pet videos</h3>
-              <p style={{ margin: '6px 0 0', fontSize: isMobile ? 14 : 16, color: '#E5E7EB', fontWeight: 500, lineHeight: 1.5 }}>Turn any text into a natural Nepali voiceover in seconds.</p>
-            </div>
-          </div>
-          <a href="https://sworai.com/?utm_source=hamropets&utm_medium=adopt_page&utm_campaign=cross_promo" target="_blank" rel="noopener" className="hp-promo-btn hp-swor-btn" style={{ flexShrink: 0, textAlign: 'center', background: '#FF6B35', color: '#1A1A1A', padding: '14px 28px', minHeight: 52, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, fontSize: isMobile ? 16 : 17, fontWeight: 900, textDecoration: 'none', border: '2.5px solid #1A1A1A', whiteSpace: 'nowrap' }}>Try Swor AI <span className="hp-arrow" aria-hidden="true">→</span></a>
-        </div>
-      </div>
 
         {/* FAQ SECTION */}
         <div style={{ background: '#FFFFFF', borderTop: '3px solid #1A1A1A', marginTop: isMobile ? 48 : 64 }}>
