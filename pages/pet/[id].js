@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import ShareBar from '../../components/ShareBar'
 import { hidesContact as tierHidesContact } from '../../lib/privacy'
+import { ScamTicker, ScamAlert } from '../../components/ScamWarning'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -126,6 +127,9 @@ export default function PetDetail({ pet }) {
             </div>
           </div>
         )}
+
+        {/* SCAM WARNING STRIP */}
+        {!isAdopted && <ScamTicker isMobile={isMobile} />}
 
         <div style={{ maxWidth: 1000, margin: '0 auto', padding: isMobile ? '24px 16px' : '48px 28px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 24 : 48 }}>
@@ -351,11 +355,9 @@ export default function PetDetail({ pet }) {
                       <a href={`https://wa.me/977${(pet.submitter_whatsapp || pet.submitter_phone)?.replace(/^0/, '').replace(/^\+977/, '')}`} target="_blank" rel="noreferrer" style={{ background: '#25D366', color: '#fff', padding: isMobile ? '12px' : '14px', borderRadius: 14, border: '2.5px solid #1A1A1A', fontSize: isMobile ? 14 : 15, fontWeight: 900, textDecoration: 'none', textAlign: 'center', boxShadow: '3px 3px 0px #1A1A1A', display: 'block' }}>
                         💬 WhatsApp Owner
                       </a>
-                      <div style={{ background: '#FFFBDE', borderRadius: 12, padding: '12px 16px', border: '1.5px solid #FFD23F', fontSize: isMobile ? 12 : 13, color: '#92400E', fontWeight: 600 }}>
-                        ⚠️ HamroPets never charges adoption fees. Report suspicious requests immediately.
-                      </div>
                     </>
                              )}
+                  <ScamAlert pet={pet} isMobile={isMobile} />
                 </div>
               )}
                   {/* Swor AI promo: same look as the homepage band, tracked link */}
