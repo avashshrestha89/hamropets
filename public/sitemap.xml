@@ -16,11 +16,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.hamropets.com/groomer-jobs</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://www.hamropets.com/walk-sit</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

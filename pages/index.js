@@ -1196,7 +1196,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
               {[
                 ['Platform', [['Adopt a Dog or Cat in Nepal', '/adopt'], ['Vet Clinics & Pet Services Kathmandu', '/vets'], ['Dog Walking & Pet Sitting Kathmandu', '/walk-sit'], ['Lost & Found Pets Nepal', '/lost-found'], ['Free Dog Adoption Kathmandu', '/adopt-dog-kathmandu'], ['Lost & Found Pets Nepal Guide', '/lost-found-pets-nepal'], ['Dog Walker Kathmandu', '/dog-walker-kathmandu'], ['📊 Compare Listing Tiers', '/boost-tiers'], ['💬 WhatsApp Channel', 'https://whatsapp.com/channel/0029Vb9c4iz1iUxWIHkfl41i']]],
                 ['For Businesses', [['Advertise on HamroPets', '/advertise'], ['List Your Vet Clinic', '/list-business'], ['Partner with Us', '/advertise']]],
-                ['Company', [['Avash Shrestha — Founder', '/avash-shrestha'], ['Adopt a Dog Nepal', 'https://www.facebook.com/AdoptaDogNepal'], ['💚 Donate — Support Dog Rescue', '/donate'], ['Swor AI — Nepali TTS', 'https://meroadai.com'], ['HamroPets vs Hamrobazaar', '/hamrobazaar-alternative-nepal'], ['✂️ Careers: Groomers Wanted', '/groomer-jobs'], ['Contact Us', '/advertise']]],
+                ['Company', [['Avash Shrestha — Founder', '/avash-shrestha'], ['Adopt a Dog Nepal', 'https://www.facebook.com/AdoptaDogNepal'], ['💚 Donate — Support Dog Rescue', '/donate'], ['Swor AI — Nepali TTS', 'https://meroadai.com'], ['HamroPets vs Hamrobazaar', '/hamrobazaar-alternative-nepal'], ['Contact Us', '/advertise']]],
               ].map(([heading, items]) => (
                 <div key={heading}>
                   <div style={{ fontWeight: 800, fontSize: 11, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>{heading}</div>

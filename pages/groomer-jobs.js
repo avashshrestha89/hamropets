@@ -48,7 +48,7 @@ export default function GroomerJobs() {
         <title>Pet Groomer Jobs in Nepal | HamroPets Pet Spa is Hiring</title>
         <meta name="description" content="HamroPets is hiring pet groomers for its own pet spa, coming soon. Fixed monthly salary plus a share of every pet you groom. Apply now if you have pet grooming experience." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="noindex, nofollow" />
         <link rel="canonical" href="https://www.hamropets.com/groomer-jobs" />
         <meta property="og:title" content="Pet Groomers Wanted | HamroPets Pet Spa" />
         <meta property="og:description" content="Fixed monthly salary plus a share of every pet you groom. Apply now if you have pet grooming experience." />
