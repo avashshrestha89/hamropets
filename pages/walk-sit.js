@@ -292,7 +292,16 @@ const filteredWalkers = walkers.filter(w => {
           {/* HEADER */}
           <span style={{ background: '#E8F9ED', color: '#58CC02', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 12, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #1A1A1A' }}>🦮 New in Nepal</span>
           <h1 style={{ fontSize: isMobile ? 28 : 40, fontWeight: 900, color: '#1A1A1A', margin: '0 0 6px', letterSpacing: -1 }}>Dog Walking & Pet Sitting</h1>
-          <p style={{ color: '#6B7280', marginBottom: 28, fontSize: isMobile ? 14 : 15, fontWeight: 500 }}>Find trusted & Nagarik-verified walkers and sitters — or register as one</p>
+          <p style={{ color: '#6B7280', marginBottom: 16, fontSize: isMobile ? 14 : 15, fontWeight: 500 }}>Find trusted & Nagarik-verified walkers and sitters — or register as one</p>
+
+          {/* Groomer vacancy */}
+          <Link href="/groomer-jobs" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', background: '#FFF0EB', border: '2.5px solid #1A1A1A', borderRadius: 14, boxShadow: '3px 3px 0px #1A1A1A', padding: isMobile ? '12px 14px' : '14px 18px', marginBottom: 28, textDecoration: 'none' }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: isMobile ? 14 : 16, fontWeight: 900, color: '#1A1A1A', lineHeight: 1.35 }}>✂️ Hiring: pet groomers for our new pet spa</div>
+              <div style={{ fontSize: isMobile ? 13 : 14, fontWeight: 700, color: '#4B5563', lineHeight: 1.6 }}>पेट ग्रुमर चाहिएको छ · तलब + प्रतिशत</div>
+            </div>
+            <span style={{ background: '#FF6B35', color: '#1A1A1A', padding: '9px 16px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 13, fontWeight: 900, whiteSpace: 'nowrap' }}>Apply now →</span>
+          </Link>
 
           {/* TABS */}
           <div style={{ display: 'flex', gap: 0, background: '#F3F4F6', borderRadius: 999, padding: 4, width: '100%', maxWidth: isMobile ? '100%' : 'fit-content', marginBottom: 28, border: '2px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A', boxSizing: 'border-box' }}>
