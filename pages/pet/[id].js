@@ -93,7 +93,7 @@ export default function PetDetail({ pet }) {
   <link rel="canonical" href={`https://www.hamropets.com/pet/${pet.id}`} />
   <meta property="og:title" content={`${pet.pet_name} — Free Adoption in ${pet.location} | HamroPets`} />
   <meta property="og:description" content={`Adopt ${pet.pet_name}${pet.breed ? `, a ${pet.breed}` : ''} in ${pet.location}. Free adoption on HamroPets — Nepal's first pet platform.`} />
-  <meta property="og:image" content={pet.images?.[0] || 'https://media.hamropets.com/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png'} />
+  <meta property="og:image" content={pet.images?.[0] || 'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png'} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={`https://www.hamropets.com/pet/${pet.id}`} />
 </Head>

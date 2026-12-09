@@ -68,7 +68,7 @@ export default function AvashShrestha() {
           <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '0 16px' : '0 28px', height: isMobile ? 60 : 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
               <div style={{ width: isMobile ? 34 : 42, height: isMobile ? 34 : 42, borderRadius: 10, overflow: 'hidden', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A' }}>
-                <img src="https://media.hamropets.com/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png" alt="HamroPets" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png" alt="HamroPets" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </div>
               <div>
                 <div style={{ fontWeight: 900, fontSize: isMobile ? 16 : 22, color: '#1A1A1A' }}>HamroPets</div>
@@ -84,7 +84,7 @@ export default function AvashShrestha() {
           <div style={{ maxWidth: 900, margin: '0 auto' }}>
            <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 24 : 48, alignItems: isMobile ? 'flex-start' : 'center' }}>
               <div style={{ flexShrink: 0 }}>
-                <img src="https://media.hamropets.com/IMG_4801_Original.jpg" alt="Avash Shrestha — Founder of HamroPets and Adopt a Dog Nepal" style={{ width: isMobile ? 120 : 180, height: isMobile ? 120 : 180, borderRadius: 20, objectFit: 'cover', objectPosition: 'center', border: '4px solid #FFD23F', boxShadow: '6px 6px 0px #B45309' }} />
+                <img src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/IMG_4801_Original.jpg" alt="Avash Shrestha — Founder of HamroPets and Adopt a Dog Nepal" style={{ width: isMobile ? 120 : 180, height: isMobile ? 120 : 180, borderRadius: 20, objectFit: 'cover', objectPosition: 'center', border: '4px solid #FFD23F', boxShadow: '6px 6px 0px #B45309' }} />
               </div>
               <div>
                 <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 16, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>👤 Founder Profile</span>
@@ -239,10 +239,10 @@ export default function AvashShrestha() {
               {/* PHOTOS */}
               <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16, marginBottom: 20 }}>
                 <div style={{ borderRadius: 16, overflow: 'hidden', border: '3px solid #1A1A1A', boxShadow: '4px 4px 0px #1A1A1A' }}>
-                  <img src="https://media.hamropets.com/newsnet-photo-fid-5014375.avif" alt="Avash Shrestha organizing Nepal earthquake fundraiser at University of Bridgeport 2015" style={{ width: '100%', height: isMobile ? 200 : 260, objectFit: 'cover', display: 'block' }} />
+                  <img src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/newsnet-photo-fid-5014375.avif" alt="Avash Shrestha organizing Nepal earthquake fundraiser at University of Bridgeport 2015" style={{ width: '100%', height: isMobile ? 200 : 260, objectFit: 'cover', display: 'block' }} />
                 </div>
                 <div style={{ borderRadius: 16, overflow: 'hidden', border: '3px solid #1A1A1A', boxShadow: '4px 4px 0px #1A1A1A' }}>
-                  <img src="https://media.hamropets.com/newsnet-photo-fid-5014376.avif" alt="Nepal earthquake relief fundraiser University of Bridgeport 2015 — $28,000 raised for Red Cross" style={{ width: '100%', height: isMobile ? 200 : 260, objectFit: 'cover', display: 'block' }} />
+                  <img src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/newsnet-photo-fid-5014376.avif" alt="Nepal earthquake relief fundraiser University of Bridgeport 2015 — $28,000 raised for Red Cross" style={{ width: '100%', height: isMobile ? 200 : 260, objectFit: 'cover', display: 'block' }} />
                 </div>
               </div>
 

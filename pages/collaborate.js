@@ -45,7 +45,7 @@ export default function Collaborate() {
           <div style={{ background: '#1A1A1A', borderRadius: 20, padding: '32px', marginBottom: 24, border: '3px solid #1A1A1A', boxShadow: '5px 5px 0px #555' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
               <div style={{ width: 64, height: 64, borderRadius: 16, overflow: 'hidden', border: '2.5px solid #FFD23F', flexShrink: 0 }}>
-                <img src="https://media.hamropets.com/Remove_airbud_from_ear_20261011220355.jpg" alt="Avash Shrestha" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                <img src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/Remove_airbud_from_ear_20261011220355.jpg" alt="Avash Shrestha" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               </div>
               <div>
                 <h1 style={{ margin: 0, color: '#FFD23F', fontSize: 22, fontWeight: 900 }}>Let's Collaborate</h1>

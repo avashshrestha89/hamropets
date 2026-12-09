@@ -482,7 +482,7 @@ export default function LostFound() {
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <img
-                                src="https://media.hamropets.com/Payment%20tier%20logo/community.png"
+                                src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/Payment%20tier%20logo/community.png"
                                 alt="" aria-hidden="true"
                                 style={{ width: 36, height: 36, objectFit: 'contain', flexShrink: 0 }}
                               />
@@ -532,7 +532,7 @@ export default function LostFound() {
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <img
-                                src="https://media.hamropets.com/Payment%20tier%20logo/social.png"
+                                src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/Payment%20tier%20logo/social.png"
                                 alt="" aria-hidden="true"
                                 style={{ width: 36, height: 36, objectFit: 'contain', flexShrink: 0 }}
                               />
@@ -596,7 +596,7 @@ export default function LostFound() {
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <img
-                                src="https://media.hamropets.com/Payment%20tier%20logo/Priority.png"
+                                src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/Payment%20tier%20logo/Priority.png"
                                 alt="" aria-hidden="true"
                                 style={{ width: 36, height: 36, objectFit: 'contain', flexShrink: 0 }}
                               />

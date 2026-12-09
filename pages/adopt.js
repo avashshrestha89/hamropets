@@ -27,14 +27,14 @@ export async function getServerSideProps({ query }) {
 
 function AutoScroller() {
   const photos = [
-    'https://media.hamropets.com/success-stories/591136623_2212884655904492_4198644748439595867_n.jpg',
-    'https://media.hamropets.com/success-stories/9DC3A6E1-40CE-472D-8B24-62156481C0C1.JPG',
-    'https://media.hamropets.com/success-stories/IMG_1657.JPG',
-    'https://media.hamropets.com/success-stories/IMG_1658.JPG',
-    'https://media.hamropets.com/success-stories/IMG_1659.JPG',
-    'https://media.hamropets.com/success-stories/IMG_1674.JPG',
-    'https://media.hamropets.com/success-stories/IMG_1668.JPG',
-    'https://media.hamropets.com/success-stories/IMG_1665.JPG',
+    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/591136623_2212884655904492_4198644748439595867_n.jpg',
+    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/9DC3A6E1-40CE-472D-8B24-62156481C0C1.JPG',
+    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1657.JPG',
+    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1658.JPG',
+    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1659.JPG',
+    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1674.JPG',
+    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1668.JPG',
+    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1665.JPG',
   ]
   const doubled = [...photos, ...photos]
 

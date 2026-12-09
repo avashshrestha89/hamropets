@@ -151,7 +151,7 @@ export default function WalkerProfile({ walker }) {
   <link rel="canonical" href={`https://www.hamropets.com/walker/${walker.id}`} />
   <meta property="og:title" content={`${walker.full_name} — Verified Dog Walker in ${walker.city || walker.area} | HamroPets`} />
   <meta property="og:description" content={`Verified dog walker and pet sitter in ${walker.city || walker.area}, Nepal. Book directly on HamroPets — Nepal's first pet platform.`} />
-  <meta property="og:image" content={walker.profile_photo || 'https://media.hamropets.com/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png'} />
+  <meta property="og:image" content={walker.profile_photo || 'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png'} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={`https://www.hamropets.com/walker/${walker.id}`} />
 </Head>
