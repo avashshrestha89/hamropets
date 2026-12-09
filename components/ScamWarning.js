@@ -112,10 +112,10 @@ function ScamAudio({ isMobile }) {
       </button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: isMobile ? 14 : 15, fontWeight: 900, color: '#1A1A1A', lineHeight: 1.35 }}>
-          🔊 Listen: why adoption is free
+          🔊 Listen: stay safe from scams
         </div>
         <div style={{ fontSize: isMobile ? 13 : 14, fontWeight: 700, color: '#4B5563', lineHeight: 1.5 }}>
-          सुन्नुहोस्: दत्तक किन निःशुल्क छ
+          सुन्नुहोस्: ठगीबाट बच्नुहोस्
         </div>
         <div style={{ height: 6, borderRadius: 999, background: '#E5E7EB', marginTop: 8, overflow: 'hidden' }} aria-hidden="true">
           <div style={{ width: `${progress}%`, height: '100%', background: '#58CC02', transition: 'width 0.25s linear' }} />
