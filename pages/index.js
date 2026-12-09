@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import GroomerBanner from '../components/GroomerBanner'
 import { createClient } from '@supabase/supabase-js'
 import { useState, useEffect } from 'react'
 import { hidesContact } from '../lib/privacy'
@@ -676,6 +677,11 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
             })}
           </div>
         </div>
+{/* GROOMER HIRING BANNER */}
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '32px 16px 0' : '48px 28px 0' }}>
+          <GroomerBanner placement="home" />
+        </div>
+
 {/* STAR FEATURED WALKER */}
 {starWalker && (
   <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>

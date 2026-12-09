@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import GroomerBanner from '../components/GroomerBanner'
 import { useState, useEffect } from 'react'
 
 const SKILLS = ['Bath & brush', 'Haircut & styling', 'Nail trimming', 'Ear & eye cleaning', 'De-matting', 'Cats']
@@ -72,6 +73,7 @@ export default function GroomerJobs() {
         </nav>
 
         <div style={{ maxWidth: 760, margin: '0 auto', padding: isMobile ? '28px 16px 40px' : '48px 28px 64px' }}>
+          <GroomerBanner placement="hiring-page" href="#apply" priority style={{ marginBottom: isMobile ? 20 : 28 }} />
           <span style={{ background: '#FFF0EB', color: '#FF6B35', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 12, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #1A1A1A' }}>✂️ We&apos;re hiring</span>
           <h1 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 900, color: '#1A1A1A', margin: '0 0 6px', letterSpacing: -1, lineHeight: 1.15 }}>Pet Groomers Wanted</h1>
           <div style={{ fontSize: isMobile ? 20 : 24, fontWeight: 800, color: '#1A1A1A', marginBottom: 12 }}>पेट ग्रुमर चाहिएको छ</div>
@@ -107,7 +109,7 @@ export default function GroomerJobs() {
               <div style={{ fontSize: 15, color: '#374151', fontWeight: 600, marginTop: 6, lineHeight: 1.8 }}>धन्यवाद! हामीले तपाईंको आवेदन पायौं। छनौट भए हामी फोन वा WhatsApp गर्नेछौं।</div>
             </div>
           ) : (
-            <form onSubmit={submit} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 16 }} noValidate>
+            <form id="apply" onSubmit={submit} style={{ scrollMarginTop: 90, ...card, display: 'flex', flexDirection: 'column', gap: 16 }} noValidate>
               <div style={{ fontSize: 18, fontWeight: 900, color: '#1A1A1A' }}>Apply now / आवेदन दिनुहोस्</div>
 
               {/* Honeypot: hidden from people, bots fill it in */}
