@@ -199,7 +199,7 @@ const getAdaptivePitch = (reason, name, lang) => {
     ? `${name} TikTok, Instagram र Facebook मार्फत १ लाख+ पशु प्रेमीसम्म पुग्न सक्छ।`
     : `${name} can reach 100K+ animal lovers across TikTok, Instagram, and Facebook.`)
 }
-const LOGO_URL = "https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png"
+const LOGO_URL = "https://media.hamropets.com/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png"
 
 // Shows the Private Contact card at checkout. Set to false to hide it (admins can still switch
 // Private Contact on for a listing from the admin page).
@@ -1149,10 +1149,10 @@ if (paidSubmitted) {
                               <img
                                 src={
                                   tier.id === 'free'
-                                    ? 'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/Payment%20tier%20logo/community.png'
+                                    ? 'https://media.hamropets.com/Payment%20tier%20logo/community.png'
                                     : tier.id === 'boost'
-                                    ? 'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/Payment%20tier%20logo/social.png'
-                                    : 'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/Payment%20tier%20logo/Priority.png'
+                                    ? 'https://media.hamropets.com/Payment%20tier%20logo/social.png'
+                                    : 'https://media.hamropets.com/Payment%20tier%20logo/Priority.png'
                                 }
                                 alt={tier.id === 'free' ? 'Community' : tier.id === 'boost' ? 'Social Boost' : 'Priority Shield'}
                                 style={{ width: isMobile ? 44 : 52, height: isMobile ? 44 : 52, flexShrink: 0, objectFit: 'contain' }}

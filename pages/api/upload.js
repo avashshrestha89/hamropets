@@ -1,10 +1,17 @@
 import { randomUUID } from 'crypto'
-import { createClient } from '@supabase/supabase-js'
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
+// Media lives in Cloudflare R2 (S3 compatible), served publicly from R2_PUBLIC_URL.
+const r2 = new S3Client({
+  region: 'auto',
+  endpoint: process.env.R2_ENDPOINT,
+  credentials: {
+    accessKeyId: process.env.R2_ACCESS_KEY_ID,
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+  },
+})
+const R2_BUCKET = process.env.R2_BUCKET || 'hamropets-media'
+const R2_PUBLIC_URL = (process.env.R2_PUBLIC_URL || 'https://media.hamropets.com').replace(/\/$/, '')
 
 const MB = 1024 * 1024
 const MAX_IMAGE_BYTES = 8 * MB
@@ -93,26 +100,18 @@ export default async function handler(req, res) {
 
     const filename = `${folder}/${randomUUID()}.${typeInfo.ext}`
 
-    // Upload to Supabase Storage
-    const { error } = await supabase.storage
-      .from('hamropets-media')
-      .upload(filename, buffer, {
-        contentType: mimeType,
-        upsert: false,
+    await r2.send(
+      new PutObjectCommand({
+        Bucket: R2_BUCKET,
+        Key: filename,
+        Body: buffer,
+        ContentType: mimeType,
+        CacheControl: 'public, max-age=31536000, immutable',
       })
-
-    if (error) {
-      console.error('Supabase upload error:', error)
-      return res.status(500).json({ error: 'Upload failed' })
-    }
-
-    // Get public URL
-    const { data: urlData } = supabase.storage
-      .from('hamropets-media')
-      .getPublicUrl(filename)
+    )
 
     return res.status(200).json({
-      url: urlData.publicUrl,
+      url: `${R2_PUBLIC_URL}/${filename}`,
       publicId: filename,
     })
 
