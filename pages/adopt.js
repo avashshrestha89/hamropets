@@ -1,7 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
-import { useState, useEffect, Fragment } from 'react'
-import GroomerBanner from '../components/GroomerBanner'
+import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
 const supabase = createClient(
@@ -292,13 +291,12 @@ export default function Adopt({ pets }) {
           {/* PET GRID */}
           {filtered.length > 0 ? (
             <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))', gap: isMobile ? 12 : 20 }}>
-              {filtered.map((pet, idx) => {
+              {filtered.map(pet => {
                 const emoji = speciesEmoji[pet.species?.toLowerCase()] || '🐾'
                 const color = speciesColor[pet.species?.toLowerCase()] || '#58CC02'
                 const age = [pet.age_years > 0 ? `${pet.age_years}y` : '', pet.age_months > 0 ? `${pet.age_months}m` : ''].filter(Boolean).join(' ') || '?'
                 return (
-                  <Fragment key={pet.id}>
-                  <Link href={`/pet/${pet.id}`} style={{ textDecoration: 'none' }}>
+                  <Link key={pet.id} href={`/pet/${pet.id}`} style={{ textDecoration: 'none' }}>
                     <div style={{ background: '#fff', borderRadius: 16, border: '2px solid #1A1A1A', overflow: 'hidden', boxShadow: '4px 4px 0px #1A1A1A' }}>
                      <div style={{ height: isMobile ? 200 : 240, background: `linear-gradient(135deg, ${color}25, ${color}50)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 52 : 76, position: 'relative', borderBottom: '2px solid #1A1A1A' }}>
                         {pet.images && pet.images.length > 0 ? (
@@ -320,12 +318,6 @@ export default function Adopt({ pets }) {
                       </div>
                     </div>
                   </Link>
-                  {idx === Math.min(isMobile ? 6 : 8, filtered.length) - 1 && (
-                    <div style={{ gridColumn: '1 / -1', margin: isMobile ? '4px 0' : '8px 0' }}>
-                      <GroomerBanner placement="adopt" />
-                    </div>
-                  )}
-                  </Fragment>
                 )
               })}
             </div>
