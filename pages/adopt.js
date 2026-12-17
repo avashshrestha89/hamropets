@@ -2,6 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import { hidesContact } from '../lib/privacy'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -89,6 +90,14 @@ export default function Adopt({ pets }) {
     const locationMatch = location === 'All' || p.location?.toLowerCase().includes(location.toLowerCase())
     return speciesMatch && locationMatch
   })
+
+  // Paid tiers: Priority Shield pets (is_super_featured) and Featured pets (is_featured).
+  // Only live listings are pinned, never adopted ones. Pinned pets are kept out of the main grid so nothing shows twice.
+  const livePets = filtered.filter(p => p.status === 'approved')
+  const urgentPets = livePets.filter(p => p.is_super_featured).slice(0, 2)
+  const starPets = livePets.filter(p => p.is_featured && !p.is_super_featured).slice(0, 3)
+  const pinnedIds = new Set([...urgentPets, ...starPets].map(p => p.id))
+  const gridPets = filtered.filter(p => !pinnedIds.has(p.id))
 
   return (
     <>
@@ -283,15 +292,93 @@ export default function Adopt({ pets }) {
             </div>
           </div>
 
+          {/* URGENT: PRIORITY SHIELD PETS */}
+          {urgentPets.length > 0 && (
+            <div style={{ marginBottom: isMobile ? 28 : 36 }}>
+              <span style={{ background: '#FF3B30', color: '#fff', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 16, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #1A1A1A' }}>🚨 URGENT</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {urgentPets.map(pet => (
+                  <div key={pet.id} style={{ position: 'relative', display: 'block' }}>
+                    <Link href={`/pet/${pet.id}`} aria-label={`View ${pet.pet_name}`} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1, borderRadius: 20 }} />
+                    <div style={{ background: '#fff', borderRadius: 20, border: '4px solid #FF3B30', overflow: 'hidden', boxShadow: '6px 6px 0px #FF3B30', display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}>
+                      <div style={{ width: isMobile ? '100%' : 320, height: isMobile ? 220 : 260, background: '#FEF2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 80, flexShrink: 0, borderRight: isMobile ? 'none' : '4px solid #FF3B30', borderBottom: isMobile ? '4px solid #FF3B30' : 'none', position: 'relative' }}>
+                        {pet.images && pet.images.length > 0 ? (
+                          <img src={pet.images[0]} alt={pet.pet_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#FEF2F2' }} />
+                        ) : (
+                          <span>{speciesEmoji[pet.species?.toLowerCase()] || '🐾'}</span>
+                        )}
+                        <div style={{ position: 'absolute', top: 12, left: 12, background: '#FF3B30', color: '#fff', fontSize: 11, fontWeight: 900, padding: '4px 12px', borderRadius: 999, border: '2px solid #1A1A1A' }}>🚨 NEEDS HOME URGENTLY</div>
+                      </div>
+                      <div style={{ padding: isMobile ? '20px 16px' : '28px 32px', flex: 1 }}>
+                        <div style={{ fontWeight: 900, fontSize: isMobile ? 22 : 28, color: '#1A1A1A', marginBottom: 6, letterSpacing: -0.5 }}>{pet.pet_name}</div>
+                        <div style={{ fontSize: isMobile ? 13 : 15, color: '#6B7280', fontWeight: 600, marginBottom: 12, textTransform: 'capitalize' }}>{pet.breed || pet.species} · {pet.gender} · 📍 {pet.location}</div>
+                        <p style={{ fontSize: isMobile ? 14 : 15, color: '#374151', lineHeight: 1.7, marginBottom: 16, fontWeight: 500 }}>{pet.description?.substring(0, 180)}{pet.description?.length > 180 ? '...' : ''}</p>
+                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+                          {pet.vaccinated && <span style={{ background: '#E8F9ED', color: '#166534', fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, border: '1.5px solid #166534' }}>💉 Vaccinated</span>}
+                          {pet.neutered && <span style={{ background: '#E8F9ED', color: '#166534', fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, border: '1.5px solid #166534' }}>✂️ Neutered</span>}
+                          {pet.friendly_children === 'yes' && <span style={{ background: '#EFF6FF', color: '#1D4ED8', fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, border: '1.5px solid #1D4ED8' }}>👶 Kid-friendly</span>}
+                        </div>
+                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                          {!hidesContact(pet.boost_tier) ? (
+                            <>
+                              <a href={`tel:${pet.submitter_phone}`} onClick={e => e.stopPropagation()} style={{ position: 'relative', zIndex: 10, background: '#FF3B30', color: '#fff', padding: '12px 24px', borderRadius: 12, fontSize: 14, fontWeight: 900, textDecoration: 'none', border: '2px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A' }}>📞 Call Now</a>
+                              <a href={`https://wa.me/977${pet.submitter_phone?.replace(/^0/, '')}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ position: 'relative', zIndex: 10, background: '#25D366', color: '#fff', padding: '12px 24px', borderRadius: 12, fontSize: 14, fontWeight: 900, textDecoration: 'none', border: '2px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A' }}>💬 WhatsApp</a>
+                            </>
+                          ) : (
+                            <a href={`/adopt/apply/${pet.id}`} onClick={e => e.stopPropagation()} style={{ position: 'relative', zIndex: 10, background: '#FFD23F', color: '#1A1A1A', padding: '12px 24px', borderRadius: 12, fontSize: 14, fontWeight: 900, textDecoration: 'none', border: '2px solid #1A1A1A', boxShadow: '3px 3px 0px #B45309' }}>🐾 Apply to Adopt {pet.pet_name} →</a>
+                          )}
+                          <span style={{ background: '#1A1A1A', color: '#fff', padding: '12px 24px', borderRadius: 12, fontSize: 14, fontWeight: 900, border: '2px solid #1A1A1A' }}>View Full Profile →</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* FEATURED PETS */}
+          {starPets.length > 0 && (
+            <div style={{ marginBottom: isMobile ? 28 : 36 }}>
+              <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 16, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>⭐ Featured</span>
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))', gap: isMobile ? 12 : 20 }}>
+                {starPets.map(pet => {
+                  const emoji = speciesEmoji[pet.species?.toLowerCase()] || '🐾'
+                  const color = speciesColor[pet.species?.toLowerCase()] || '#58CC02'
+                  const age = [pet.age_years > 0 ? `${pet.age_years}y` : '', pet.age_months > 0 ? `${pet.age_months}m` : ''].filter(Boolean).join(' ') || '?'
+                  return (
+                    <Link key={pet.id} href={`/pet/${pet.id}`} style={{ textDecoration: 'none' }}>
+                      <div style={{ background: '#FFFFFF', borderRadius: 16, border: '3px solid #FFD23F', overflow: 'hidden', boxShadow: '4px 4px 0px #B45309' }}>
+                        <div style={{ height: isMobile ? 200 : 240, background: `linear-gradient(135deg, ${color}25, ${color}50)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 52 : 72, position: 'relative', borderBottom: '3px solid #FFD23F' }}>
+                          {pet.images && pet.images.length > 0 ? <img src={pet.images[0]} alt={pet.pet_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#FFFBEB' }} /> : emoji}
+                          <div style={{ position: 'absolute', top: 8, left: 8, background: '#FFD23F', color: '#1A1A1A', borderRadius: 999, fontSize: 10, fontWeight: 900, padding: '3px 10px', border: '1.5px solid #1A1A1A' }}>⭐ Featured</div>
+                        </div>
+                        <div style={{ padding: isMobile ? '10px 12px' : '14px 16px' }}>
+                          <div style={{ fontWeight: 900, fontSize: isMobile ? 15 : 18, color: '#1A1A1A', marginBottom: 2 }}>{pet.pet_name}</div>
+                          <div style={{ fontSize: isMobile ? 11 : 13, color: '#6B7280', fontWeight: 600, textTransform: 'capitalize' }}>{pet.breed || pet.species} · {age} · {pet.gender}</div>
+                          <div style={{ fontSize: isMobile ? 10 : 12, color: '#9CA3AF', marginTop: 2, fontWeight: 500 }}>📍 {pet.location}</div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTop: '1.5px dashed #FFD23F' }}>
+                            <span style={{ background: '#FFD23F', color: '#1A1A1A', fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>FREE Adoption</span>
+                            <span style={{ background: '#1A1A1A', color: '#FFD23F', fontSize: 10, fontWeight: 800, padding: '3px 10px', borderRadius: 999 }}>View →</span>
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           {/* RESULTS COUNT */}
           <p style={{ color: '#6B7280', fontSize: isMobile ? 13 : 14, marginBottom: 20, fontWeight: 600 }}>
             Showing <strong style={{ color: '#1A1A1A' }}>{filtered.length} pet{filtered.length !== 1 ? 's' : ''}</strong> available for adoption
           </p>
 
           {/* PET GRID */}
-          {filtered.length > 0 ? (
+          {gridPets.length > 0 ? (
             <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))', gap: isMobile ? 12 : 20 }}>
-              {filtered.map(pet => {
+              {gridPets.map(pet => {
                 const emoji = speciesEmoji[pet.species?.toLowerCase()] || '🐾'
                 const color = speciesColor[pet.species?.toLowerCase()] || '#58CC02'
                 const age = [pet.age_years > 0 ? `${pet.age_years}y` : '', pet.age_months > 0 ? `${pet.age_months}m` : ''].filter(Boolean).join(' ') || '?'
@@ -321,7 +408,7 @@ export default function Adopt({ pets }) {
                 )
               })}
             </div>
-          ) : (
+          ) : filtered.length > 0 ? null : (
             <div style={{ textAlign: 'center', padding: isMobile ? '48px 16px' : '80px 20px' }}>
               <div style={{ fontSize: isMobile ? 48 : 64, marginBottom: 16 }}>🐾</div>
               <div style={{ fontSize: isMobile ? 20 : 24, fontWeight: 900, color: '#1A1A1A', marginBottom: 8 }}>No pets found</div>
