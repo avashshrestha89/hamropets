@@ -30,14 +30,14 @@ export async function getServerSideProps() {
 }
 function AutoScroller() {
   const photos = [
-    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/591136623_2212884655904492_4198644748439595867_n.jpg',
-    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/9DC3A6E1-40CE-472D-8B24-62156481C0C1.JPG',
-    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1657.JPG',
-    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1658.JPG',
-    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1659.JPG',
-    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1674.JPG',
-    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1668.JPG',
-    'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories/IMG_1665.JPG',
+    'https://media.hamropets.com/success-stories/591136623_2212884655904492_4198644748439595867_n.jpg',
+    'https://media.hamropets.com/success-stories/9DC3A6E1-40CE-472D-8B24-62156481C0C1.JPG',
+    'https://media.hamropets.com/success-stories/IMG_1657.JPG',
+    'https://media.hamropets.com/success-stories/IMG_1658.JPG',
+    'https://media.hamropets.com/success-stories/IMG_1659.JPG',
+    'https://media.hamropets.com/success-stories/IMG_1674.JPG',
+    'https://media.hamropets.com/success-stories/IMG_1668.JPG',
+    'https://media.hamropets.com/success-stories/IMG_1665.JPG',
   ]
   const doubled = [...photos, ...photos]
 
@@ -273,7 +273,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
         <nav style={{ background: scrolled ? 'rgba(255,255,255,0.95)' : '#FFFFFF', backdropFilter: scrolled ? 'blur(10px)' : 'none', borderBottom: '3px solid #1A1A1A', position: isMobile ? 'sticky' : 'fixed', top: 0, left: 0, right: 0, zIndex: 100, transition: 'all 0.3s ease' }}>
           <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '0 16px 0 16px' : '0 28px', height: isMobile ? 60 : 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
-              <div style={{ width: isMobile ? 34 : 42, height: isMobile ? 34 : 42, borderRadius: 10, overflow: 'hidden', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A', flexShrink: 0 }}>   <img src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png" alt="HamroPets" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> </div>
+              <div style={{ width: isMobile ? 34 : 42, height: isMobile ? 34 : 42, borderRadius: 10, overflow: 'hidden', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A', flexShrink: 0 }}>   <img src="https://media.hamropets.com/ChatGPT%20Image%20Sep%209,%202026,%2012_25_32%20PM.png" alt="HamroPets" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> </div>
               <div>
                 <div style={{ fontWeight: 900, fontSize: isMobile ? 16 : 22, color: '#1A1A1A', letterSpacing: -0.5, lineHeight: 1 }}>HamroPets</div>
                 <div style={{ fontSize: 9, color: '#2F7A00', fontWeight: 800, letterSpacing: 0.5, whiteSpace: 'nowrap' }}>NEPAL'S PET HOME</div>
@@ -872,7 +872,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
 <div style={{ background: '#FAFAFA', borderTop: '3px solid #1A1A1A', borderBottom: '3px solid #1A1A1A', padding: isMobile ? '40px 16px' : '56px 28px' }}>
   <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 28 : 48, alignItems: 'flex-start' }}>
     <div style={{ flexShrink: 0, width: isMobile ? 100 : 140, height: isMobile ? 100 : 140, borderRadius: 20, overflow: 'hidden', border: '3px solid #1A1A1A', boxShadow: '5px 5px 0px #1A1A1A' }}>
-      <img src="https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/Remove_airbud_from_ear_20261011220355.jpg" alt="Avash Shrestha — Founder" style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#f0f0f0', display: 'block' }} />
+      <img src="https://media.hamropets.com/Remove_airbud_from_ear_20261011220355.jpg" alt="Avash Shrestha — Founder" style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#f0f0f0', display: 'block' }} />
     </div>
     <div style={{ flex: 1 }}>
       <div style={{ display: 'inline-block', background: '#FFD23F', border: '2px solid #1A1A1A', borderRadius: 999, padding: '4px 14px', fontSize: 11, fontWeight: 800, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 14, boxShadow: '2px 2px 0px #1A1A1A' }}>

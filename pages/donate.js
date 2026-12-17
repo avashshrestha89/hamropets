@@ -2,7 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
 
-const SUPABASE_URL = 'https://elfqryasvlhawhrlwhvn.supabase.co/storage/v1/object/public/hamropets-media/success-stories';
+const SUPABASE_URL = 'https://media.hamropets.com/success-stories';
 
 const successStories = [
   {
