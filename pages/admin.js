@@ -628,6 +628,23 @@ PLEASE GENERATE:
                         <div><span style={{ color: '#888', fontWeight: 700 }}>📞 </span><span style={{ fontWeight: 700 }}>{item.owner_phone}</span></div>
                         {item.owner_email && <div><span style={{ color: '#888', fontWeight: 700 }}>✉️ </span><span style={{ fontWeight: 700 }}>{item.owner_email}</span></div>}
                       </div>
+                      <div style={{ background: '#FAFAFA', borderRadius: 10, padding: '10px 14px', marginBottom: 16, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center', fontSize: 13 }}>
+                        <label style={{ fontWeight: 800 }}>Tier:{' '}
+                          <select value={item.tier || 'basic'} onChange={async (e) => {
+                            setActionLoading(item.id)
+                            const r = await fetch('/api/admin/update-vet-listing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item.id, tier: e.target.value }) })
+                            if (!r.ok) alert('Could not change tier')
+                            setActionLoading(null)
+                            fetchListings()
+                          }} style={{ padding: '6px 10px', borderRadius: 8, border: '2px solid #000', fontWeight: 800, fontFamily: 'inherit' }}>
+                            <option value="basic">Basic (free)</option>
+                            <option value="verified">Verified</option>
+                            <option value="featured">Featured</option>
+                          </select>
+                        </label>
+                        <span style={{ color: '#666', fontWeight: 700 }}>{(item.services || []).length} services · {(item.products || []).length} products · {(item.photos || []).length} photos</span>
+                        {item.slug && item.status === 'approved' && <a href={`/vets/${item.slug}`} target="_blank" rel="noreferrer" style={{ fontWeight: 800, color: '#166534' }}>View page →</a>}
+                      </div>
                       {item.status === 'pending' && (
                         <div style={{ display: 'flex', gap: 10 }}>
                           <button onClick={() => updateStatus(item.id, 'approved', 'vet')} disabled={actionLoading === item.id} style={{ flex: 1, background: '#58CC02', color: '#fff', padding: '11px', borderRadius: 10, border: '2px solid #000', fontSize: 14, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '2px 2px 0px #000' }}>✅ Approve</button>

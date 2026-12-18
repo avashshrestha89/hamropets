@@ -93,3 +93,36 @@ test('JSON-LD has LocalBusiness type, name, telephone and page url', () => {
   assert.equal(ld.telephone, '01-4000000')
   assert.equal(ld.url, 'https://www.hamropets.com/vets/vet-one-kathmandu')
 })
+
+import { buildVetUpdate } from '../lib/business.js'
+
+test('buildVetUpdate rejects an invalid tier', () => {
+  assert.equal(buildVetUpdate({ id: 'x', tier: 'gold' }, 'basic').error, 'Invalid tier')
+})
+
+test('buildVetUpdate sets verified from tier', () => {
+  assert.equal(buildVetUpdate({ tier: 'verified' }, 'basic').data.verified, true)
+  assert.equal(buildVetUpdate({ tier: 'featured' }, 'basic').data.verified, true)
+  assert.equal(buildVetUpdate({ tier: 'basic' }, 'featured').data.verified, false)
+})
+
+test('buildVetUpdate trims lists to the new tier, falls back to current tier', () => {
+  const services = Array.from({ length: 5 }, (_, i) => ({ name: `S${i}`, price: '' }))
+  assert.equal(buildVetUpdate({ tier: 'basic', services }, 'verified').data.services.length, 3)
+  assert.equal(buildVetUpdate({ services }, 'verified').data.services.length, 5)
+})
+
+test('buildVetUpdate accepts only known statuses', () => {
+  assert.equal(buildVetUpdate({ status: 'approved' }, 'basic').data.status, 'approved')
+  assert.equal(buildVetUpdate({ status: 'deleted' }, 'basic').error, 'Invalid status')
+})
+
+test('buildVetUpdate errors when there is nothing to update', () => {
+  assert.equal(buildVetUpdate({ id: 'x' }, 'basic').error, 'Nothing to update')
+})
+
+test('buildVetUpdate ignores unknown fields and rejects non-https logo urls', () => {
+  assert.equal(buildVetUpdate({ owner_phone: '1', about: 'hi' }, 'basic').data.owner_phone, undefined)
+  assert.equal(buildVetUpdate({ logo_url: 'javascript:alert(1)' }, 'basic').error, 'Invalid logo_url')
+  assert.equal(buildVetUpdate({ logo_url: 'https://res.cloudinary.com/a.jpg' }, 'basic').data.logo_url, 'https://res.cloudinary.com/a.jpg')
+})
