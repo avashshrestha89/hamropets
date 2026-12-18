@@ -36,7 +36,7 @@ const ALLOWED_TYPES = {
 }
 
 // Folders the calling pages upload to (walk-sit, lost-found, submit-pet, admin).
-const ALLOWED_FOLDERS = new Set(['walkers', 'lost-found', 'pets', 'admin'])
+const ALLOWED_FOLDERS = new Set(['walkers', 'lost-found', 'pets', 'admin', 'businesses'])
 
 const DATA_URI_PREFIX = /^data:([a-z]+\/[a-z0-9.+-]+);base64,/i
 

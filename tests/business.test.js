@@ -126,3 +126,47 @@ test('buildVetUpdate ignores unknown fields and rejects non-https logo urls', ()
   assert.equal(buildVetUpdate({ logo_url: 'javascript:alert(1)' }, 'basic').error, 'Invalid logo_url')
   assert.equal(buildVetUpdate({ logo_url: 'https://res.cloudinary.com/a.jpg' }, 'basic').data.logo_url, 'https://res.cloudinary.com/a.jpg')
 })
+
+import { buildNewListing } from '../lib/business.js'
+
+const goodBody = { businessName: 'Pet Care Clinic', category: 'Vet Clinic', phone: '01-4000000', address: 'Road 1', district: 'Kathmandu', ownerName: 'Sita', ownerPhone: '9800000000' }
+
+test('buildNewListing requires name, phone, owner name and owner phone', () => {
+  assert.equal(buildNewListing({ ...goodBody, ownerPhone: '  ' }, []).error, 'Missing required fields')
+  assert.equal(buildNewListing({ ...goodBody, businessName: '' }, []).error, 'Missing required fields')
+})
+
+test('buildNewListing stores basic and pending but remembers the requested tier', () => {
+  const out = buildNewListing({ ...goodBody, tier: 'verified' }, [])
+  assert.equal(out.row.tier, 'basic')
+  assert.equal(out.row.status, 'pending')
+  assert.equal(out.row.verified, false)
+  assert.equal(out.requestedTier, 'verified')
+  assert.equal(buildNewListing({ ...goodBody, tier: 'gold' }, []).requestedTier, 'basic')
+})
+
+test('buildNewListing keeps lists up to the requested tier limit', () => {
+  const services = Array.from({ length: 12 }, (_, i) => ({ name: `S${i}`, price: '' }))
+  assert.equal(buildNewListing({ ...goodBody, tier: 'verified', services }, []).row.services.length, 10)
+  assert.equal(buildNewListing({ ...goodBody, services }, []).row.services.length, 3)
+})
+
+test('buildNewListing maps categories and falls back to other', () => {
+  assert.equal(buildNewListing(goodBody, []).row.category, 'vet_clinic')
+  assert.equal(buildNewListing({ ...goodBody, category: 'Pet Shop' }, []).row.category, 'pet_shop')
+  assert.equal(buildNewListing({ ...goodBody, category: 'Dog Trainer' }, []).row.category, 'dog_trainer')
+  assert.equal(buildNewListing({ ...goodBody, category: 'Zoo' }, []).row.category, 'other')
+  assert.equal(buildNewListing({ ...goodBody, category: undefined }, []).row.category, 'other')
+})
+
+test('buildNewListing makes a unique slug and caps long names', () => {
+  assert.equal(buildNewListing(goodBody, []).row.slug, 'pet-care-clinic-kathmandu')
+  assert.equal(buildNewListing(goodBody, ['pet-care-clinic-kathmandu']).row.slug, 'pet-care-clinic-kathmandu-2')
+  assert.equal(buildNewListing({ ...goodBody, businessName: 'x'.repeat(500) }, []).row.business_name.length, 120)
+})
+
+test('buildNewListing drops non-https logo and map links', () => {
+  const out = buildNewListing({ ...goodBody, logoUrl: 'javascript:alert(1)', googleMapsUrl: 'http://x.com' }, [])
+  assert.equal(out.row.logo_url, null)
+  assert.equal(out.row.google_maps_url, null)
+})

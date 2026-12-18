@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import { TIER_LIMITS } from '../lib/business'
 
 export default function ListBusiness() {
   const [isMobile, setIsMobile] = useState(false)
@@ -11,7 +12,10 @@ export default function ListBusiness() {
     email: '', address: '', district: 'Kathmandu', description: '',
     ownerName: '', ownerPhone: '', ownerEmail: '',
     googleMapsUrl: '', tier: 'basic',
+    hours: '', about: '', logoUrl: '', coverUrl: '',
+    photos: [], services: [], products: [],
   })
+  const [uploadingKey, setUploadingKey] = useState('')
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 768)
@@ -21,6 +25,37 @@ export default function ListBusiness() {
   }, [])
 
   const update = (f, v) => setForm(p => ({ ...p, [f]: v }))
+
+  const limits = TIER_LIMITS[form.tier] || TIER_LIMITS.basic
+  const addItem = (key, blank) => setForm(p => ({ ...p, [key]: [...p[key], blank] }))
+  const removeItem = (key, i) => setForm(p => ({ ...p, [key]: p[key].filter((_, j) => j !== i) }))
+  const patchItem = (key, i, patch) => setForm(p => ({ ...p, [key]: p[key].map((it, j) => (j === i ? { ...it, ...patch } : it)) }))
+
+  // Sends one image to the shared upload route and returns its public URL, or '' on failure.
+  const uploadImage = (file, busyKey) => new Promise((resolve) => {
+    if (!file) return resolve('')
+    if (file.size > 5 * 1024 * 1024) { alert('Please choose a photo under 5 MB.'); return resolve('') }
+    setUploadingKey(busyKey)
+    const reader = new FileReader()
+    reader.onload = async (ev) => {
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ file: ev.target.result, folder: 'businesses', resourceType: 'image' }),
+        })
+        const data = await res.json()
+        if (!data.url) alert('Upload failed. Please try again.')
+        resolve(data.url || '')
+      } catch (err) {
+        alert('Upload failed. Please try again.')
+        resolve('')
+      }
+      setUploadingKey('')
+    }
+    reader.onerror = () => { alert('Could not read that file.'); setUploadingKey(''); resolve('') }
+    reader.readAsDataURL(file)
+  })
 
   const handleSubmit = async () => {
     try {
@@ -135,7 +170,7 @@ export default function ListBusiness() {
 
           {/* STEP INDICATOR */}
           <div style={{ display: 'flex', gap: 0, marginBottom: 28, border: '2px solid #1A1A1A', borderRadius: 14, overflow: 'hidden', boxShadow: '3px 3px 0px #1A1A1A' }}>
-            {['1. Business Info', '2. Location', '3. Your Contact'].map((s, i) => (
+            {['1. Business Info', '2. Location', '3. Page Content', '4. Your Contact'].map((s, i) => (
               <div key={s} onClick={() => i + 1 < step && setStep(i + 1)} style={{ flex: 1, padding: isMobile ? '10px 4px' : '13px 8px', textAlign: 'center', background: step === i + 1 ? '#FFD23F' : step > i + 1 ? '#FFFBDE' : '#fff', color: step === i + 1 ? '#1A1A1A' : step > i + 1 ? '#92400E' : '#888', fontSize: isMobile ? 11 : 13, fontWeight: 800, cursor: i + 1 < step ? 'pointer' : 'default', borderRight: i < 2 ? '2px solid #1A1A1A' : 'none' }}>
                 {step > i + 1 ? '✓ ' : ''}{s}
               </div>
@@ -208,8 +243,80 @@ export default function ListBusiness() {
             </div>
           )}
 
-          {/* STEP 3 — CONTACT */}
+          {/* STEP 3 — PAGE CONTENT */}
           {step === 3 && (
+            <div style={{ background: '#fff', borderRadius: 20, border: '2px solid #1A1A1A', padding: isMobile ? '20px 16px' : '32px', boxShadow: '4px 4px 0px #1A1A1A' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <div style={{ background: '#FFFBDE', borderRadius: 12, padding: '12px 16px', border: '1.5px solid #FFD23F', fontSize: 13, color: '#92400E', fontWeight: 600 }}>
+                  This fills your own page on HamroPets. Your {form.tier} plan shows up to {limits.photos} photos, {limits.services} services{limits.products ? ` and ${limits.products} products` : ''}. {limits.products === 0 ? 'Products are for Verified and Featured pages. ' : ''}Everything is optional. You can edit later.
+                </div>
+                <div>
+                  <label style={labelStyle}>Opening hours</label>
+                  <input value={form.hours} onChange={e => update('hours', e.target.value)} placeholder="e.g. Sun-Fri 9am-6pm, Sat closed" style={inputStyle} />
+                </div>
+                <div>
+                  <label style={labelStyle}>About your business</label>
+                  <textarea rows={5} value={form.about} onChange={e => update('about', e.target.value)} placeholder="Your story, experience, what makes you different..." style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }} />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 14 }}>
+                  {[['logoUrl', 'Logo', 'logo'], ['coverUrl', 'Cover photo', 'cover']].map(([key, label, busy]) => (
+                    <div key={key}>
+                      <label style={labelStyle}>{label}</label>
+                      {form[key] && <img src={form[key]} alt={label} style={{ width: '100%', maxHeight: 120, objectFit: 'cover', borderRadius: 10, border: '2px solid #1A1A1A', marginBottom: 8 }} />}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => { const url = await uploadImage(e.target.files[0], busy); if (url) update(key, url) }} style={{ fontSize: 13 }} />
+                      {uploadingKey === busy && <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>Uploading...</div>}
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <label style={labelStyle}>Photos ({form.photos.length}/{limits.photos} shown on your page)</label>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                    {form.photos.map((u, i) => (
+                      <div key={u} style={{ position: 'relative' }}>
+                        <img src={u} alt={`Photo ${i + 1}`} style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 10, border: '2px solid #1A1A1A' }} />
+                        <button type="button" onClick={() => removeItem('photos', i)} style={{ position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 999, border: '2px solid #1A1A1A', background: '#fff', cursor: 'pointer', fontWeight: 900, lineHeight: 1 }}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                  {form.photos.length < 8 && (
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => { const url = await uploadImage(e.target.files[0], 'photo'); if (url) addItem('photos', url); e.target.value = '' }} style={{ fontSize: 13 }} />
+                  )}
+                  {uploadingKey === 'photo' && <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>Uploading...</div>}
+                </div>
+                <div>
+                  <label style={labelStyle}>Services ({form.services.length}/10)</label>
+                  {form.services.map((s, i) => (
+                    <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                      <input value={s.name} onChange={e => patchItem('services', i, { name: e.target.value })} placeholder="e.g. Vaccination" style={{ ...inputStyle, flex: 2 }} />
+                      <input value={s.price} onChange={e => patchItem('services', i, { price: e.target.value })} placeholder="NPR 500" style={{ ...inputStyle, flex: 1 }} />
+                      <button type="button" onClick={() => removeItem('services', i)} style={{ border: '2px solid #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 900, padding: '0 12px' }}>×</button>
+                    </div>
+                  ))}
+                  {form.services.length < 10 && <button type="button" onClick={() => addItem('services', { name: '', price: '' })} style={{ border: '2px dashed #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 800, padding: '8px 14px', fontFamily: 'inherit' }}>+ Add service</button>}
+                </div>
+                <div>
+                  <label style={labelStyle}>Products ({form.products.length}/12){limits.products === 0 ? ' · Verified and Featured only' : ''}</label>
+                  {form.products.map((p, i) => (
+                    <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                      {p.photo && <img src={p.photo} alt="" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 8, border: '2px solid #1A1A1A' }} />}
+                      <input value={p.name} onChange={e => patchItem('products', i, { name: e.target.value })} placeholder="Product name" style={{ ...inputStyle, flex: 2, minWidth: 120 }} />
+                      <input value={p.price} onChange={e => patchItem('products', i, { price: e.target.value })} placeholder="NPR 1,200" style={{ ...inputStyle, flex: 1, minWidth: 90 }} />
+                      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => { const url = await uploadImage(e.target.files[0], `product${i}`); if (url) patchItem('products', i, { photo: url }) }} style={{ fontSize: 12, maxWidth: 200 }} />
+                      <button type="button" onClick={() => removeItem('products', i)} style={{ border: '2px solid #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 900, padding: '8px 12px' }}>×</button>
+                    </div>
+                  ))}
+                  {form.products.length < 12 && <button type="button" onClick={() => addItem('products', { name: '', price: '', photo: '' })} style={{ border: '2px dashed #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 800, padding: '8px 14px', fontFamily: 'inherit' }}>+ Add product</button>}
+                </div>
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <button onClick={() => setStep(2)} style={{ flex: 1, background: '#fff', color: '#1A1A1A', padding: '13px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>← Back</button>
+                  <button onClick={() => setStep(4)} disabled={!!uploadingKey} style={{ flex: 2, background: '#FFD23F', color: '#1A1A1A', padding: '13px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 14, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '3px 3px 0px #1A1A1A' }}>Next: Your Contact →</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4 — CONTACT */}
+          {step === 4 && (
             <div style={{ background: '#fff', borderRadius: 20, border: '2px solid #1A1A1A', padding: isMobile ? '20px 16px' : '32px', boxShadow: '4px 4px 0px #1A1A1A' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <div>
@@ -233,7 +340,7 @@ export default function ListBusiness() {
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 12 }}>
-                  <button onClick={() => setStep(2)} style={{ flex: 1, background: '#fff', color: '#1A1A1A', padding: '13px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '2px 2px 0px #1A1A1A' }}>← Back</button>
+                  <button onClick={() => setStep(3)} style={{ flex: 1, background: '#fff', color: '#1A1A1A', padding: '13px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '2px 2px 0px #1A1A1A' }}>← Back</button>
                   <button onClick={() => { if (!form.ownerName || !form.ownerPhone) { alert('Please fill in your name and phone.'); return } handleSubmit() }} style={{ flex: 2, background: '#FF6B35', color: '#fff', padding: '13px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 15, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '3px 3px 0px #1A1A1A' }}>
                     🏥 Submit for Review
                   </button>
