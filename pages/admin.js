@@ -658,6 +658,17 @@ PLEASE GENERATE:
                       </div>
                       {item.experience && <div style={{ background: '#FAFAFA', borderRadius: 10, padding: '10px 14px', marginBottom: 12, fontSize: 13, color: '#444', lineHeight: 1.6 }}>{item.experience}</div>}
 
+                      {/* CITIZENSHIP SCREENSHOT (stored in the private bucket, opened through an admin-only route) */}
+                      {item.nagarik_screenshot && (
+                        <div style={{ marginBottom: 12 }}>
+                          {item.nagarik_screenshot.startsWith('private://') ? (
+                            <a href={`/api/admin/private-file?link=${encodeURIComponent(item.nagarik_screenshot)}`} target="_blank" rel="noreferrer" style={{ display: 'inline-block', background: '#fff', color: '#1A1A1A', padding: '8px 16px', borderRadius: 10, border: '2px solid #1A1A1A', fontSize: 13, fontWeight: 800, textDecoration: 'none', boxShadow: '2px 2px 0px #1A1A1A' }}>🪪 View citizenship screenshot</a>
+                          ) : (
+                            <a href={item.nagarik_screenshot} target="_blank" rel="noreferrer" style={{ display: 'inline-block', background: '#fff', color: '#1A1A1A', padding: '8px 16px', borderRadius: 10, border: '2px solid #1A1A1A', fontSize: 13, fontWeight: 800, textDecoration: 'none', boxShadow: '2px 2px 0px #1A1A1A' }}>🪪 View citizenship screenshot</a>
+                          )}
+                        </div>
+                      )}
+
                       {/* EDIT BUTTON */}
                       <div style={{ marginBottom: 12 }}>
                         <button
