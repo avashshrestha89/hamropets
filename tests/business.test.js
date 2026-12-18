@@ -129,7 +129,7 @@ test('buildVetUpdate ignores unknown fields and rejects non-https logo urls', ()
 
 import { buildNewListing } from '../lib/business.js'
 
-const goodBody = { businessName: 'Pet Care Clinic', category: 'Vet Clinic', phone: '01-4000000', address: 'Road 1', district: 'Kathmandu', ownerName: 'Sita', ownerPhone: '9800000000' }
+const goodBody = { businessName: 'Pet Care Clinic', category: 'Vet Clinic', phone: '01-4000000', address: 'Road 1', district: 'Kathmandu', ownerName: 'Sita', ownerPhone: '9800000000', email: 'clinic@example.com', description: 'We care for pets' }
 
 test('buildNewListing requires name, phone, owner name and owner phone', () => {
   assert.equal(buildNewListing({ ...goodBody, ownerPhone: '  ' }, []).error, 'Missing required fields')
@@ -205,4 +205,42 @@ test('buildOwnerEdit errors when nothing editable is sent and caps about', () =>
 test('buildOwnerEdit only accepts https map links', () => {
   assert.equal(buildOwnerEdit({ google_maps_url: 'http://maps.example' }, current).data.google_maps_url, null)
   assert.equal(buildOwnerEdit({ google_maps_url: 'https://maps.app.goo.gl/x' }, current).data.google_maps_url, 'https://maps.app.goo.gl/x')
+})
+
+// ---- required email/description and weekly hours ----
+import { buildHoursText, cleanLines, DAYS } from '../lib/business.js'
+
+test('buildHoursText lists each open day on its own line and skips closed days', () => {
+  const sched = DAYS.map(() => ({ open: '', close: '' }))
+  sched[0] = { open: '9:00 AM', close: '6:00 PM' }
+  sched[1] = { open: '10:00 AM', close: '5:30 PM' }
+  assert.equal(buildHoursText(sched), 'Sun 9:00 AM - 6:00 PM\nMon 10:00 AM - 5:30 PM\nTue Closed\nWed Closed\nThu Closed\nFri Closed\nSat Closed')
+})
+
+test('buildHoursText returns empty string when every day is closed or schedule is bad', () => {
+  assert.equal(buildHoursText(DAYS.map(() => ({ open: '', close: '' }))), '')
+  assert.equal(buildHoursText(null), '')
+})
+
+test('buildHoursText treats an open time with no closing time as closed', () => {
+  const sched = DAYS.map(() => ({ open: '', close: '' }))
+  sched[0] = { open: '9:00 AM', close: '' }
+  assert.equal(buildHoursText(sched), '')
+})
+
+test('cleanLines keeps line breaks but trims each line', () => {
+  assert.equal(cleanLines('  Sun 9 AM  \n\n Mon   10 AM ', 300), 'Sun 9 AM\nMon 10 AM')
+  assert.equal(cleanLines(5, 300), '')
+})
+
+test('buildNewListing keeps hours line breaks', () => {
+  const r = buildNewListing({ ...goodBody, email: 'a@b.com', description: 'x', hours: 'Sun 9:00 AM - 6:00 PM\nMon Closed' }, [])
+  assert.equal(r.row.hours, 'Sun 9:00 AM - 6:00 PM\nMon Closed')
+})
+
+test('buildNewListing requires a valid business email and a description', () => {
+  assert.equal(buildNewListing({ ...goodBody, email: '', description: 'x' }, []).error, 'Missing required fields')
+  assert.equal(buildNewListing({ ...goodBody, email: 'not-an-email', description: 'x' }, []).error, 'Missing required fields')
+  assert.equal(buildNewListing({ ...goodBody, email: 'a@b.com', description: '  ' }, []).error, 'Missing required fields')
+  assert.ok(buildNewListing({ ...goodBody, email: 'a@b.com', description: 'We treat pets' }, []).row)
 })

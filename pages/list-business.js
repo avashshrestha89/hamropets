@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
-import { TIER_LIMITS } from '../lib/business'
+import { TIER_LIMITS, DAYS, TIME_OPTIONS, buildHoursText } from '../lib/business'
 
 export default function ListBusiness() {
   const [isMobile, setIsMobile] = useState(false)
@@ -15,6 +15,7 @@ export default function ListBusiness() {
     hours: '', about: '', logoUrl: '', coverUrl: '',
     photos: [], services: [], products: [],
   })
+  const [schedule, setSchedule] = useState(DAYS.map(() => ({ open: '', close: '' })))
   const [uploadingKey, setUploadingKey] = useState('')
 
   useEffect(() => {
@@ -62,7 +63,7 @@ export default function ListBusiness() {
       const res = await fetch('/api/list-business', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, hours: buildHoursText(schedule) }),
       })
       if (res.ok) setSubmitted(true)
       else alert('Something went wrong. Please try again.')
@@ -202,14 +203,14 @@ export default function ListBusiness() {
                   </div>
                 </div>
                 <div>
-                  <label style={labelStyle}>Email</label>
+                  <label style={labelStyle}>Email *</label>
                   <input type="email" value={form.email} onChange={e => update('email', e.target.value)} placeholder="clinic@email.com" style={inputStyle} />
                 </div>
                 <div>
-                  <label style={labelStyle}>Description</label>
+                  <label style={labelStyle}>Description *</label>
                   <textarea rows={4} value={form.description} onChange={e => update('description', e.target.value)} placeholder="Tell pet owners about your services, experience, specialties..." style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }} />
                 </div>
-                <button onClick={() => { if (!form.businessName || !form.phone) { alert('Please fill in Business Name and Phone.'); return } setStep(2) }} style={{ background: '#FFD23F', color: '#1A1A1A', padding: '14px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 15, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '3px 3px 0px #B45309' }}>
+                <button onClick={() => { if (!form.businessName || !form.phone) { alert('Please fill in Business Name and Phone.'); return } if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email.trim())) { alert('Please enter a valid business email.'); return } if (!form.description.trim()) { alert('Please add a short description of your business.'); return } setStep(2) }} style={{ background: '#FFD23F', color: '#1A1A1A', padding: '14px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 15, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '3px 3px 0px #B45309' }}>
                   Next: Location →
                 </button>
               </div>
@@ -252,7 +253,33 @@ export default function ListBusiness() {
                 </div>
                 <div>
                   <label style={labelStyle}>Opening hours</label>
-                  <input value={form.hours} onChange={e => update('hours', e.target.value)} placeholder="e.g. Sun-Fri 9am-6pm, Sat closed" style={inputStyle} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {DAYS.map((day, i) => {
+                      const d = schedule[i]
+                      const setDay = (patch) => setSchedule(prev => prev.map((x, j) => (j === i ? { ...x, ...patch } : x)))
+                      const selectStyle = { ...inputStyle, padding: '9px 10px', flex: 1, minWidth: 0 }
+                      return (
+                        <div key={day} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span style={{ width: 40, fontWeight: 800, fontSize: 14 }}>{day}</span>
+                          <select value={d.open} onChange={e => setDay(e.target.value ? { open: e.target.value, close: d.close || '6:00 PM' } : { open: '', close: '' })} style={selectStyle}>
+                            <option value="">Closed</option>
+                            {TIME_OPTIONS.map(t => <option key={t} value={t}>{t}</option>)}
+                          </select>
+                          {d.open ? (
+                            <>
+                              <span style={{ fontWeight: 700 }}>to</span>
+                              <select value={d.close} onChange={e => setDay({ close: e.target.value })} style={selectStyle}>
+                                {TIME_OPTIONS.map(t => <option key={t} value={t}>{t}</option>)}
+                              </select>
+                            </>
+                          ) : <span style={{ flex: 1 }} />}
+                        </div>
+                      )
+                    })}
+                    <button type="button" onClick={() => setSchedule(prev => prev.map(() => ({ ...prev[0] })))} style={{ alignSelf: 'flex-start', background: '#fff', border: '2px solid #1A1A1A', borderRadius: 10, padding: '6px 12px', fontSize: 12, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>
+                      Copy Sunday to all days
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label style={labelStyle}>About your business</label>
