@@ -688,9 +688,9 @@ export default function LostFound() {
               <div style={{ color: '#6B7280', fontSize: isMobile ? 13 : 15, fontWeight: 500 }}>Be the first to post a lost or found pet report.</div>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: isMobile ? 12 : 20 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))', gap: isMobile ? 12 : 20 }}>
               {listings.map(item => (
-                <Link key={item.id} href={`/lost-found/${item.id}`} style={{ textDecoration: 'none' }}>
+                <Link key={item.id} href={`/lost-found/${item.id}`} style={{ textDecoration: 'none', minWidth: 0, display: 'block' }}>
                   <div style={{ background: '#fff', borderRadius: 16, border: '2px solid #1A1A1A', overflow: 'hidden', boxShadow: '4px 4px 0px #1A1A1A', cursor: 'pointer' }}>
                     <div style={{ height: isMobile ? 200 : 240, background: item.type === 'lost' ? '#FEF2F2' : '#F0FDF4', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 40 : 52, position: 'relative', borderBottom: '2px solid #1A1A1A' }}>
                       {item.image_url ? (
