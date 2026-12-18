@@ -18,6 +18,7 @@ export async function getServerSideProps() {
     .from('walker_applications')
     .select('id, full_name, area, city, locality, services, profile_photo')
     .eq('status', 'approved')
+    .order('sort_order', { ascending: true, nullsFirst: false })
     .order('created_at', { ascending: false })
   return { props: { walkers: data || [] } }
 }

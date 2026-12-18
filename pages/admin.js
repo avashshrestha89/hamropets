@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import { moveItem } from '../lib/order'
 
 export default function Admin() {
   const [tab, setTab] = useState('pets_pending')
@@ -9,6 +10,7 @@ export default function Admin() {
   const [password, setPassword] = useState('')
   const [authed, setAuthed] = useState(false)
   const [actionLoading, setActionLoading] = useState(null)
+const [orderDirty, setOrderDirty] = useState(false)
 const [editingId, setEditingId] = useState(null)
 const [editForm, setEditForm] = useState({})
 const [editUploading, setEditUploading] = useState(false)
@@ -49,6 +51,7 @@ const tabConfig = {
     vets_approved: { label: '✅ Vets', api: '/api/admin/vet-listings?status=approved', type: 'vet' },
     walkers_pending: { label: '⏳ Walkers', api: '/api/admin/walker-applications?status=pending', type: 'walker' },
     walkers_approved: { label: '✅ Walkers', api: '/api/admin/walker-applications?status=approved', type: 'walker' },
+    walkers_order: { label: '↕️ Arrange Walkers', api: '/api/admin/walker-applications?status=approved&order=custom', type: 'walkerorder' },
    lostfound_pending: { label: '⏳ Lost & Found', api: '/api/admin/lost-found-listings?status=pending', type: 'lostfound' },
     lostfound_approved: { label: '✅ Lost & Found', api: '/api/admin/lost-found-listings?status=approved,resolved', type: 'lostfound' },
 bookings: { label: '📅 Bookings', api: '/api/admin/booking-inquiries', type: 'booking' },
@@ -68,7 +71,22 @@ bookings: { label: '📅 Bookings', api: '/api/admin/booking-inquiries', type: '
     setLoading(false)
   }
 
-  useEffect(() => { if (authed) fetchListings() }, [authed, tab])
+  useEffect(() => { if (authed) { setOrderDirty(false); fetchListings() } }, [authed, tab])
+
+  const moveWalker = (from, to) => { setListings(prev => moveItem(prev, from, to)); setOrderDirty(true) }
+  const saveWalkerOrder = async () => {
+    setActionLoading('order')
+    try {
+      const res = await fetch('/api/admin/reorder-walkers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: listings.map(w => w.id) }),
+      })
+      if (res.ok) { setOrderDirty(false); alert('Order saved. It is live on the homepage and Walk & Sit page.') }
+      else alert('Could not save the order. Please try again.')
+    } catch (err) { alert('Could not save the order. Please try again.') }
+    setActionLoading(null)
+  }
 
 const updateStatus = async (id, status, type) => {
     setActionLoading(id)
@@ -271,7 +289,7 @@ const removeEditPhoto = (index) => {
           {[
             { group: '🐾 Pet Listings', items: [['pets_pending', '⏳ Pending Pets'], ['pets_approved', '✅ Approved Pets'], ['pets_archived', '📦 Archived Pets']] },
             { group: '🏥 Vet Listings', items: [['vets_pending', '⏳ Pending Vets'], ['vets_approved', '✅ Approved Vets']] },
-            { group: '🦮 Walkers', items: [['walkers_pending', '⏳ Pending Walkers'], ['walkers_approved', '✅ Approved Walkers']] },
+            { group: '🦮 Walkers', items: [['walkers_pending', '⏳ Pending Walkers'], ['walkers_approved', '✅ Approved Walkers'], ['walkers_order', '↕️ Arrange Walkers']] },
           { group: '🔍 Lost & Found', items: [['lostfound_pending', '⏳ Pending Reports'], ['lostfound_approved', '✅ Approved Reports']] },
 { group: '📅 Bookings', items: [['bookings', '📅 All Inquiries']] },
 { group: '🐾 Adoptions', items: [['applications', '🐾 Adopter Applications']] },
@@ -298,7 +316,36 @@ const removeEditPhoto = (index) => {
             {tab.includes('pending') ? 'Review and approve before going live.' : 'Currently live on HamroPets.'}
           </p>
 
-          {loading ? (
+          {currentType === 'walkerorder' && !loading && listings.length > 0 ? (
+            <div style={{ maxWidth: 640 }}>
+              <p style={{ color: '#555', fontSize: 14, fontWeight: 600, margin: '0 0 16px' }}>
+                Use the arrows to set the order. The first 6 are shown on the homepage. Click Save order when done.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {listings.map((w, i) => (
+                  <div key={w.id}>
+                    {i === 6 && <div style={{ fontSize: 12, fontWeight: 800, color: '#888', margin: '10px 0 2px' }}>— Not on the homepage (still on Walk & Sit page) —</div>}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', border: '2px solid #000', borderRadius: 14, padding: '10px 14px', boxShadow: '3px 3px 0px #000', opacity: i < 6 ? 1 : 0.7 }}>
+                      <div style={{ width: 28, fontWeight: 900, fontSize: 16 }}>{i + 1}</div>
+                      <div style={{ width: 40, height: 40, borderRadius: 10, border: '2px solid #000', overflow: 'hidden', background: '#F3F4F6', flexShrink: 0 }}>
+                        {w.profile_photo ? <img src={w.profile_photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 800, fontSize: 14 }}>{w.full_name}</div>
+                        <div style={{ fontSize: 12, color: '#777' }}>{[w.locality, w.city].filter(Boolean).join(', ')}</div>
+                      </div>
+                      <button onClick={() => moveWalker(i, 0)} disabled={i === 0} title="Move to top" style={{ border: '2px solid #000', borderRadius: 8, background: '#FFD23F', fontWeight: 900, padding: '4px 8px', cursor: i === 0 ? 'default' : 'pointer', opacity: i === 0 ? 0.35 : 1 }}>Top</button>
+                      <button onClick={() => moveWalker(i, i - 1)} disabled={i === 0} title="Move up" style={{ border: '2px solid #000', borderRadius: 8, background: '#fff', fontWeight: 900, padding: '4px 10px', cursor: i === 0 ? 'default' : 'pointer', opacity: i === 0 ? 0.35 : 1 }}>▲</button>
+                      <button onClick={() => moveWalker(i, i + 1)} disabled={i === listings.length - 1} title="Move down" style={{ border: '2px solid #000', borderRadius: 8, background: '#fff', fontWeight: 900, padding: '4px 10px', cursor: i === listings.length - 1 ? 'default' : 'pointer', opacity: i === listings.length - 1 ? 0.35 : 1 }}>▼</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <button onClick={saveWalkerOrder} disabled={!orderDirty || actionLoading === 'order'} style={{ marginTop: 18, background: orderDirty ? '#58CC02' : '#D1D5DB', color: '#fff', padding: '12px 24px', borderRadius: 12, border: '2px solid #000', fontSize: 15, fontWeight: 900, cursor: orderDirty ? 'pointer' : 'default', fontFamily: 'inherit', boxShadow: '3px 3px 0px #000' }}>
+                {actionLoading === 'order' ? 'Saving...' : orderDirty ? 'Save order' : 'Order saved'}
+              </button>
+            </div>
+          ) : loading ? (
             <div style={{ textAlign: 'center', padding: '60px', color: '#888' }}>Loading...</div>
           ) : listings.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '80px 20px' }}>
