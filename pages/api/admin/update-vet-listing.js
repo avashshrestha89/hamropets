@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { withAdmin } from '../../../lib/adminAuth'
 import { buildVetUpdate } from '../../../lib/business'
+import { sendFirstEditLink } from '../../../lib/businessServer'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -28,6 +29,8 @@ async function handler(req, res) {
     .update({ ...data, updated_at: new Date().toISOString() })
     .eq('id', id)
   if (error) return res.status(500).json({ error: error.message })
+  // First approval: email the owner their private edit link (needs an owner email; failures are logged, not fatal).
+  if (data.status === 'approved') await sendFirstEditLink(id)
   return res.status(200).json({ success: true })
 }
 

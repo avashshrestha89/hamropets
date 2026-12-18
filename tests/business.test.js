@@ -170,3 +170,39 @@ test('buildNewListing drops non-https logo and map links', () => {
   assert.equal(out.row.logo_url, null)
   assert.equal(out.row.google_maps_url, null)
 })
+
+import { buildOwnerEdit } from '../lib/business.js'
+
+const current = { tier: 'basic', logo_url: 'https://res.cloudinary.com/old/logo.jpg', cover_url: null }
+
+test('buildOwnerEdit ignores fields owners may not change', () => {
+  const out = buildOwnerEdit({ about: 'hi', tier: 'featured', status: 'approved', slug: 'x', business_name: 'New', verified: true, owner_phone: '1', email: 'a@b.c' }, current)
+  assert.deepEqual(Object.keys(out.data), ['about'])
+})
+
+test('buildOwnerEdit trims lists to the listing tier, not a tier sent by the owner', () => {
+  const services = Array.from({ length: 8 }, (_, i) => ({ name: `S${i}`, price: '' }))
+  assert.equal(buildOwnerEdit({ services, tier: 'featured' }, current).data.services.length, 3)
+  assert.equal(buildOwnerEdit({ services }, { ...current, tier: 'verified' }).data.services.length, 8)
+})
+
+test('buildOwnerEdit rejects an empty phone', () => {
+  assert.equal(buildOwnerEdit({ phone: '   ' }, current).error, 'Phone is required')
+})
+
+test('buildOwnerEdit keeps an unchanged old logo but only accepts new ones from our media host', () => {
+  assert.equal(buildOwnerEdit({ logo_url: current.logo_url }, current).data.logo_url, current.logo_url)
+  assert.equal(buildOwnerEdit({ logo_url: MEDIA_BASE + 'businesses/a.jpg' }, current).data.logo_url, MEDIA_BASE + 'businesses/a.jpg')
+  assert.equal(buildOwnerEdit({ logo_url: 'https://evil.com/a.jpg' }, current).error, 'Invalid logo_url')
+  assert.equal(buildOwnerEdit({ cover_url: '' }, current).data.cover_url, null)
+})
+
+test('buildOwnerEdit errors when nothing editable is sent and caps about', () => {
+  assert.equal(buildOwnerEdit({ tier: 'featured' }, current).error, 'Nothing to update')
+  assert.equal(buildOwnerEdit({ about: 'a'.repeat(5000) }, current).data.about.length, 3000)
+})
+
+test('buildOwnerEdit only accepts https map links', () => {
+  assert.equal(buildOwnerEdit({ google_maps_url: 'http://maps.example' }, current).data.google_maps_url, null)
+  assert.equal(buildOwnerEdit({ google_maps_url: 'https://maps.app.goo.gl/x' }, current).data.google_maps_url, 'https://maps.app.goo.gl/x')
+})

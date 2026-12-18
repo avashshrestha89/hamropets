@@ -644,6 +644,18 @@ PLEASE GENERATE:
                         </label>
                         <span style={{ color: '#666', fontWeight: 700 }}>{(item.services || []).length} services · {(item.products || []).length} products · {(item.photos || []).length} photos</span>
                         {item.slug && item.status === 'approved' && <a href={`/vets/${item.slug}`} target="_blank" rel="noreferrer" style={{ fontWeight: 800, color: '#166534' }}>View page →</a>}
+                        {item.status === 'approved' && (
+                          <button onClick={async () => {
+                            if (!confirm('Create a new private edit link? Any older link stops working.')) return
+                            setActionLoading(item.id)
+                            const r = await fetch('/api/admin/send-edit-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item.id }) })
+                            const d = await r.json().catch(() => ({}))
+                            setActionLoading(null)
+                            if (!r.ok) { alert(d.error || 'Could not create the link'); return }
+                            if (d.emailed) alert('Edit link emailed to ' + d.owner_email)
+                            else window.prompt('Email not sent' + (d.owner_email ? '' : ' (no owner email on file)') + '. Copy this private link and send it to the owner yourself:', d.link)
+                          }} disabled={actionLoading === item.id} style={{ background: '#fff', border: '2px solid #000', borderRadius: 8, padding: '6px 12px', fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>✉️ Email edit link</button>
+                        )}
                       </div>
                       {item.status === 'pending' && (
                         <div style={{ display: 'flex', gap: 10 }}>
