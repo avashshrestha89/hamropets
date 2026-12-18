@@ -2,6 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import { PUBLIC_COLUMNS } from '../lib/business'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -11,7 +12,7 @@ const supabase = createClient(
 export async function getServerSideProps() {
   const { data, error } = await supabase
     .from('vet_listings')
-    .select('*')
+    .select(PUBLIC_COLUMNS)
     .eq('status', 'approved')
     .order('created_at', { ascending: false })
   return { props: { vets: data || [] } }
@@ -193,7 +194,7 @@ export default function Vets({ vets }) {
                       </div>
                       <div style={{ padding: isMobile ? '12px' : '18px 20px' }}>
                         <div style={{ background: color, color: '#fff', display: 'inline-block', fontSize: 9, fontWeight: 900, padding: '2px 8px', borderRadius: 6, marginBottom: 6 }}>{label}</div>
-                        <div style={{ fontWeight: 900, fontSize: isMobile ? 13 : 16, color: '#1A1A1A', marginBottom: 3, lineHeight: 1.3 }}>{v.business_name}</div>
+                        <div style={{ fontWeight: 900, fontSize: isMobile ? 13 : 16, color: '#1A1A1A', marginBottom: 3, lineHeight: 1.3 }}>{v.slug ? <Link href={`/vets/${v.slug}`} style={{ color: 'inherit', textDecoration: 'underline' }}>{v.business_name}</Link> : v.business_name}</div>
                         <div style={{ fontSize: isMobile ? 11 : 13, color: '#6B7280', marginBottom: 2, fontWeight: 600 }}>📍 {v.district}</div>
                         {!isMobile && <div style={{ fontSize: 13, color: '#888', marginBottom: 12, fontWeight: 500, lineHeight: 1.5 }}>{v.description}</div>}
                         <div style={{ fontSize: isMobile ? 11 : 13, color: '#6B7280', fontWeight: 600, marginBottom: 10 }}>📞 {v.phone}</div>
@@ -230,7 +231,7 @@ export default function Vets({ vets }) {
                       </div>
                       <div style={{ padding: isMobile ? '10px 12px' : '16px 18px' }}>
                         <div style={{ background: color, color: '#fff', display: 'inline-block', fontSize: 9, fontWeight: 900, padding: '2px 8px', borderRadius: 6, marginBottom: 6 }}>{label}</div>
-                        <div style={{ fontWeight: 900, fontSize: isMobile ? 12 : 15, color: '#1A1A1A', marginBottom: 2, lineHeight: 1.3 }}>{v.business_name}</div>
+                        <div style={{ fontWeight: 900, fontSize: isMobile ? 12 : 15, color: '#1A1A1A', marginBottom: 2, lineHeight: 1.3 }}>{v.slug ? <Link href={`/vets/${v.slug}`} style={{ color: 'inherit', textDecoration: 'underline' }}>{v.business_name}</Link> : v.business_name}</div>
                         <div style={{ fontSize: isMobile ? 10 : 12, color: '#6B7280', fontWeight: 600 }}>📍 {v.district}</div>
                         <div style={{ fontSize: isMobile ? 10 : 12, color: '#888', marginTop: 2, fontWeight: 500 }}>📞 {v.phone}</div>
                         {v.whatsapp && (
@@ -260,7 +261,7 @@ export default function Vets({ vets }) {
                       <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
                         <div style={{ width: isMobile ? 40 : 52, height: isMobile ? 40 : 52, borderRadius: 12, background: `${color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 20 : 24, flexShrink: 0, border: '2px solid #1A1A1A' }}>{emoji}</div>
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontWeight: 900, fontSize: isMobile ? 13 : 14, color: '#1A1A1A' }}>{v.business_name}</div>
+                          <div style={{ fontWeight: 900, fontSize: isMobile ? 13 : 14, color: '#1A1A1A' }}>{v.slug ? <Link href={`/vets/${v.slug}`} style={{ color: 'inherit', textDecoration: 'underline' }}>{v.business_name}</Link> : v.business_name}</div>
                           <div style={{ fontSize: isMobile ? 11 : 12, color: '#6B7280', fontWeight: 600 }}>{label} · {v.district}</div>
                           <div style={{ fontSize: isMobile ? 11 : 12, color: '#888' }}>📞 {v.phone}</div>
                         </div>

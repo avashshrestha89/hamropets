@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import {
   TIER_LIMITS, PUBLIC_COLUMNS, MEDIA_BASE, slugify, uniqueSlug, cleanText,
   normalizePhotos, normalizeServices, normalizeProducts,
-  generateEditToken, hashToken, escapeHtml, buildLocalBusinessJsonLd,
+  escapeHtml, buildLocalBusinessJsonLd,
 } from '../lib/business.js'
+import { generateEditToken, hashToken } from '../lib/businessTokens.js'
 
 test('slugify joins name and district', () => {
   assert.equal(slugify('Pet Care Clinic', 'Kathmandu'), 'pet-care-clinic-kathmandu')
