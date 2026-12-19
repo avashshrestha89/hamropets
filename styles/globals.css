@@ -56,7 +56,7 @@ button {
 @media (max-width: 420px) { .hp-cta-sub { font-size: 12.5px; } .hp-cta-more span { font-size: 14.5px; } .hp-cta-more strong { font-size: 16px; } }
 .hp-cta-title { font-size: 21px; font-weight: 900; line-height: 1.2; }
 .hp-cta-sub { font-size: 13px; font-weight: 600; line-height: 1.3; }
-.hp-cta-more { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 150px; margin: 14px 0 24px; padding: 14px 20px; border: 2.5px solid #1A1A1A; border-radius: 14px; box-shadow: 4px 4px 0 #1A1A1A; background-color: #E8F7EC; background-image: url(/hero/rehome.webp); background-repeat: no-repeat; background-size: auto 100%; background-position: right center; font-size: 17px; font-weight: 600; color: #1B2B3A; text-decoration: none; }
+.hp-cta-more { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 150px; margin: 14px 0 12px; padding: 14px 20px; border: 2.5px solid #1A1A1A; border-radius: 14px; box-shadow: 4px 4px 0 #1A1A1A; background-color: #E8F7EC; background-image: url(/hero/rehome.webp); background-repeat: no-repeat; background-size: auto 100%; background-position: right center; font-size: 17px; font-weight: 600; color: #1B2B3A; text-decoration: none; }
 .hp-cta-more span, .hp-cta-more strong { max-width: 66%; }
 .hp-cta-more span { font-size: 16px; white-space: nowrap; }
 @media (min-width: 640px) {
@@ -66,6 +66,11 @@ button {
   .hp-cta-more strong { font-size: 22px; }
 }
 .hp-cta-more strong { font-weight: 900; }
+.hp-cta-biz { color: #1B2B3A; margin: 0 0 24px; background-color: #FFF8D6; background-image: url(/hero/business.webp); }
+.hp-cta-biz .hp-cta-title, .hp-cta-biz .hp-cta-sub { max-width: 64%; }
+.hp-cta-biz .hp-cta-ne { font-size: 12.5px; font-weight: 600; line-height: 1.4; max-width: 64%; color: #3B4B5A; }
+.hp-cta-biz .hp-cta-offer { align-self: flex-start; margin-top: 6px; padding: 3px 9px; border: 2px solid #1A1A1A; border-radius: 999px; background: #58CC02; color: #1A1A1A; font-size: 12px; font-weight: 800; line-height: 1.3; }
+@media (min-width: 640px) { .hp-cta-biz { min-height: 150px; } .hp-cta-biz .hp-cta-ne { font-size: 14px; } .hp-cta-biz .hp-cta-offer { font-size: 13px; } }
 .hp-cta-more:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #1A1A1A; }
 .hp-cta-more:focus-visible { outline: 3px solid #1A1A1A; outline-offset: 2px; }
 
