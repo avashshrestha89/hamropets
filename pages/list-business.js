@@ -296,25 +296,33 @@ export default function ListBusiness() {
                   {uploadingKey === 'photo' && <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>Uploading...</div>}
                 </div>
                 <div style={{ background: '#F0FDF4', borderRadius: 14, border: '2px solid #1A1A1A', padding: '14px 16px' }}>
-                  <div style={{ fontWeight: 900, fontSize: 14, color: '#1A1A1A', marginBottom: 4 }}>Want your page to stand out?</div>
-                  <div style={{ fontSize: 12, color: '#4B5563', fontWeight: 600, marginBottom: 10, lineHeight: 1.5 }}>Choose a plan to unlock more. You stay on the free plan unless you pick one.</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ fontWeight: 900, fontSize: 15, color: '#1A1A1A', marginBottom: 2 }}>Choose your plan</div>
+                  <div style={{ fontSize: 13, color: '#4B5563', fontWeight: 600, marginBottom: 12, lineHeight: 1.5 }}>Start free. You can upgrade any time. Tap a plan to select it.</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {[
-                      { key: 'basic', title: 'Free', price: 'NPR 0', desc: `${TIER_LIMITS.basic.photos} photos, ${TIER_LIMITS.basic.services} services` },
-                      { key: 'verified', title: 'Verified', price: 'NPR 1,500/month', desc: `${TIER_LIMITS.verified.photos} photos, ${TIER_LIMITS.verified.services} services, ${TIER_LIMITS.verified.products} products, Verified badge` },
-                      { key: 'featured', title: 'Featured', price: 'NPR 4,000/month', desc: `Everything in Verified, shown at the top of the directory and on the homepage` },
-                    ].map(t => (
-                      <div key={t.key} onClick={() => update('tier', t.key)} style={{ cursor: 'pointer', background: form.tier === t.key ? '#FFD23F' : '#fff', border: `2px solid ${form.tier === t.key ? '#1A1A1A' : '#D1D5DB'}`, borderRadius: 12, padding: '10px 12px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontWeight: 900, fontSize: 13, color: '#1A1A1A' }}><span>{form.tier === t.key ? '● ' : '○ '}{t.title}</span><span style={{ color: '#B45309' }}>{t.price}</span></div>
-                        <div style={{ fontSize: 12, color: '#4B5563', fontWeight: 500, marginTop: 2 }}>{t.desc}</div>
-                      </div>
-                    ))}
+                      { key: 'basic', title: 'Free', price: 'NPR 0', points: [`Your own page with name, address and phone`, `Up to ${TIER_LIMITS.basic.photos} photos and ${TIER_LIMITS.basic.services} services`, 'No products section'] },
+                      { key: 'verified', title: 'Verified', price: 'NPR 1,500 / month', points: ['Everything in Free', `Up to ${TIER_LIMITS.verified.photos} photos, ${TIER_LIMITS.verified.services} services and ${TIER_LIMITS.verified.products} products`, 'Green "Verified" badge', 'Shown on the HamroPets homepage'] },
+                      { key: 'featured', title: 'Featured', price: 'NPR 4,000 / month', points: ['Everything in Verified', 'Shown at the very top of the Vets directory', 'Gold "Featured" badge'] },
+                    ].map(t => {
+                      const on = form.tier === t.key
+                      return (
+                        <div key={t.key} onClick={() => update('tier', t.key)} style={{ cursor: 'pointer', background: on ? '#FFF6CC' : '#fff', border: `2.5px solid ${on ? '#1A1A1A' : '#D1D5DB'}`, borderRadius: 12, padding: '12px 14px', boxShadow: on ? '3px 3px 0px #1A1A1A' : 'none' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <span style={{ fontWeight: 900, fontSize: 15, color: '#1A1A1A' }}>{on ? '✅ ' : '⚪ '}{t.title}</span>
+                            <span style={{ fontWeight: 900, fontSize: 13, color: '#B45309' }}>{t.price}</span>
+                          </div>
+                          <ul style={{ margin: '8px 0 0', paddingLeft: 20, listStyle: 'disc', fontSize: 13, color: '#374151', fontWeight: 500, lineHeight: 1.6 }}>
+                            {t.points.map(x => <li key={x}>{x}</li>)}
+                          </ul>
+                        </div>
+                      )
+                    })}
                   </div>
-                  {form.tier !== 'basic' && (
-                    <div style={{ fontSize: 12, color: '#166534', fontWeight: 700, marginTop: 10, lineHeight: 1.5 }}>
-                      We will contact you to complete payment. Your page goes live on the free plan after review, and we upgrade it once you pay.
-                    </div>
-                  )}
+                  <div style={{ fontSize: 13, color: form.tier === 'basic' ? '#4B5563' : '#166534', fontWeight: 700, marginTop: 12, lineHeight: 1.6 }}>
+                    {form.tier === 'basic'
+                      ? 'You are on the Free plan. Nothing to pay.'
+                      : `How payment works: submit your listing now. Our team will call or WhatsApp you to collect NPR ${form.tier === 'verified' ? '1,500' : '4,000'} for the first month. Until then, your page stays on the Free plan.`}
+                  </div>
                 </div>
                 <div>
                   <label style={labelStyle}>Services ({form.services.length}/{limits.services})</label>
