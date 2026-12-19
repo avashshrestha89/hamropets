@@ -1,12 +1,23 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
-import { TIER_LIMITS, DAYS, TIME_OPTIONS, buildHoursText, isValidEmail } from '../lib/business'
+import { TIER_LIMITS, DAYS, TIME_OPTIONS, buildHoursText, isValidEmail, FOUNDING_OFFER_ACTIVE } from '../lib/business'
+
+// English line with the Nepali line directly under it (stacked, same on phone and desktop).
+function Bi({ en, ne, size = 13 }) {
+  return (
+    <span style={{ display: 'block' }}>
+      <span style={{ display: 'block' }}>{en}</span>
+      <span style={{ display: 'block', fontSize: size - 1, opacity: 0.85, marginTop: 1 }}>{ne}</span>
+    </span>
+  )
+}
 
 export default function ListBusiness() {
   const [isMobile, setIsMobile] = useState(false)
   const [step, setStep] = useState(1)
   const [submitted, setSubmitted] = useState(false)
+  const [showPlans, setShowPlans] = useState(false)
   const [form, setForm] = useState({
     businessName: '', category: 'Vet Clinic', phone: '', whatsapp: '',
     email: '', address: '', district: 'Kathmandu', description: '',
@@ -84,8 +95,13 @@ export default function ListBusiness() {
             <div style={{ fontSize: isMobile ? 60 : 80, marginBottom: 20 }}>🎉</div>
             <h1 style={{ fontSize: isMobile ? 26 : 32, fontWeight: 900, color: '#1A1A1A', marginBottom: 12 }}>Application Received!</h1>
             <p style={{ color: '#6B7280', fontSize: isMobile ? 14 : 16, lineHeight: 1.7, marginBottom: 28, fontWeight: 500 }}>
-              Thank you! Your business listing is under review. We'll get back to you within 24 hours.
+              <Bi en="Thank you! Your business listing is under review. We'll get back to you within 24 hours." ne="धन्यवाद! तपाईंको business listing review मा छ। हामी 24 घण्टाभित्र सम्पर्क गर्नेछौं।" size={isMobile ? 14 : 16} />
             </p>
+            {form.tier !== 'basic' && (
+              <div style={{ background: '#FFF6CC', borderRadius: 14, padding: '14px 16px', border: '2px solid #1A1A1A', marginBottom: 16, fontSize: 13, color: '#374151', fontWeight: 600, lineHeight: 1.6 }}>
+                <Bi en={`You picked the ${form.tier === 'verified' ? 'Verified' : 'Featured'} plan. Our team will call or WhatsApp you to arrange payment. Your page stays on the Free plan until we receive payment.`} ne={`तपाईंले ${form.tier === 'verified' ? 'Verified' : 'Featured'} plan छान्नुभयो। हाम्रो team ले फोन वा WhatsApp गरेर payment मिलाउनेछ। Payment नआउञ्जेल तपाईंको page Free Plan मै रहन्छ।`} />
+              </div>
+            )}
             <div style={{ background: '#E8F9ED', borderRadius: 16, padding: '20px', border: '2px solid #1A1A1A', marginBottom: 24 }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: '#1A1A1A' }}>✅ What happens next?</div>
               <div style={{ fontSize: 13, color: '#555', marginTop: 8, lineHeight: 1.7 }}>
@@ -152,7 +168,13 @@ export default function ListBusiness() {
           {/* HEADER */}
           <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 12, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>🏥 For Businesses</span>
           <h1 style={{ fontSize: isMobile ? 28 : 38, fontWeight: 900, color: '#1A1A1A', margin: '0 0 8px', letterSpacing: -1 }}>List Your Business</h1>
-          <p style={{ color: '#6B7280', fontSize: isMobile ? 14 : 15, fontWeight: 500, marginBottom: 28 }}>Free to list · Takes about 3 minutes</p>
+          <div style={{ color: '#6B7280', fontSize: isMobile ? 14 : 15, fontWeight: 500, marginBottom: 20 }}><Bi en="Free to list · Takes about 3 minutes" ne="FREE मा list गर्नुहोस् · करिब 3 मिनेट लाग्छ" size={isMobile ? 14 : 15} /></div>
+          {FOUNDING_OFFER_ACTIVE && step === 1 && (
+            <div style={{ background: '#E8F9ED', border: '2px solid #1A1A1A', borderRadius: 14, padding: '12px 16px', marginBottom: 22, boxShadow: '3px 3px 0px #1A1A1A', fontSize: 13, color: '#14532D', fontWeight: 700, lineHeight: 1.55 }}>
+              <div style={{ fontWeight: 900, fontSize: 14, marginBottom: 4 }}>🎁 Founding Business offer</div>
+              <Bi en="The first 30 businesses get the green Verified badge FREE for 3 months. Complete your page (opening hours, about, logo and at least 1 photo) to qualify." ne="पहिलो 30 वटा business ले 3 महिनासम्म हरियो Verified Badge FREE पाउँछन्। योग्य हुन आफ्नो page पूरा गर्नुहोस् (खुल्ने समय, business को बारेमा, logo र कम्तिमा 1 वटा फोटो)।" />
+            </div>
+          )}
 
           {/* STEP INDICATOR */}
           <div style={{ display: 'flex', gap: 0, marginBottom: 28, border: '2px solid #1A1A1A', borderRadius: 14, overflow: 'hidden', boxShadow: '3px 3px 0px #1A1A1A' }}>
@@ -234,8 +256,24 @@ export default function ListBusiness() {
             <div style={{ background: '#fff', borderRadius: 20, border: '2px solid #1A1A1A', padding: isMobile ? '20px 16px' : '32px', boxShadow: '4px 4px 0px #1A1A1A' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <div style={{ background: '#FFFBDE', borderRadius: 12, padding: '12px 16px', border: '1.5px solid #FFD23F', fontSize: 13, color: '#92400E', fontWeight: 600 }}>
-                  This fills your own page on HamroPets. Everything here is optional, and you can edit it later.{form.tier === 'basic' ? ` A free listing shows up to ${limits.photos} photos and ${limits.services} services.` : ''}
+                  <Bi en={`This fills your own page on HamroPets. Everything here is optional, and you can edit it later.${form.tier === 'basic' ? ` A free listing shows up to ${limits.photos} photos and ${limits.services} services.` : ''}`} ne={`यो तपाईंको आफ्नै HamroPets page हो। यहाँ सबै optional छ, पछि पनि edit गर्न मिल्छ।${form.tier === 'basic' ? ` Free मा बढीमा ${limits.photos} वटा फोटो र ${limits.services} वटा service देखिन्छ।` : ''}`} />
                 </div>
+                {FOUNDING_OFFER_ACTIVE && (() => {
+                  const checks = [
+                    { ok: buildHoursText(schedule) !== '', en: 'Opening hours', ne: 'खुल्ने समय' },
+                    { ok: form.about.trim().length > 0, en: 'About your business', ne: 'Business को बारेमा' },
+                    { ok: !!form.logoUrl, en: 'Logo', ne: 'Logo' },
+                    { ok: form.photos.length >= 1, en: 'At least 1 photo', ne: 'कम्तिमा 1 वटा फोटो' },
+                  ]
+                  const done = checks.every(c => c.ok)
+                  return (
+                    <div style={{ background: done ? '#DCFCE7' : '#E8F9ED', border: '2px solid #1A1A1A', borderRadius: 12, padding: '12px 14px', fontSize: 13, color: '#14532D', fontWeight: 700 }}>
+                      <div style={{ fontWeight: 900, marginBottom: 6 }}>🎁 {done ? 'You qualify for the Founding Business offer!' : 'Complete these to get Verified FREE for 3 months:'}</div>
+                      <div style={{ fontSize: 12, marginBottom: 6, opacity: 0.85 }}>{done ? 'तपाईं Founding Business offer को लागि योग्य हुनुभयो!' : '3 महिना Verified FREE पाउन यी पूरा गर्नुहोस्:'}</div>
+                      {checks.map(c => <div key={c.en} style={{ lineHeight: 1.7 }}>{c.ok ? '✅' : '⬜'} {c.en} <span style={{ opacity: 0.75 }}>/ {c.ne}</span></div>)}
+                    </div>
+                  )
+                })()}
                 <div>
                   <label style={labelStyle}>Opening hours</label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -295,27 +333,67 @@ export default function ListBusiness() {
                   )}
                   {uploadingKey === 'photo' && <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>Uploading...</div>}
                 </div>
+                {!showPlans && form.tier === 'basic' ? (
+                  <button type="button" onClick={() => setShowPlans(true)} style={{ background: '#fff', border: '2px dashed #1A1A1A', borderRadius: 12, padding: '12px 14px', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700, fontSize: 13, color: '#1A1A1A' }}>
+                    <Bi en="Want more photos or a Verified badge? See upgrade options ›" ne="धेरै फोटो वा Verified Badge चाहिन्छ? Upgrade को विकल्प हेर्नुहोस् ›" />
+                  </button>
+                ) : (
                 <div style={{ background: '#F0FDF4', borderRadius: 14, border: '2px solid #1A1A1A', padding: '14px 16px' }}>
-                  <div style={{ fontWeight: 900, fontSize: 14, color: '#1A1A1A', marginBottom: 4 }}>Want your page to stand out?</div>
-                  <div style={{ fontSize: 12, color: '#4B5563', fontWeight: 600, marginBottom: 10, lineHeight: 1.5 }}>Choose a plan to unlock more. You stay on the free plan unless you pick one.</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {[
-                      { key: 'basic', title: 'Free', price: 'NPR 0', desc: `${TIER_LIMITS.basic.photos} photos, ${TIER_LIMITS.basic.services} services` },
-                      { key: 'verified', title: 'Verified', price: 'NPR 1,500/month', desc: `${TIER_LIMITS.verified.photos} photos, ${TIER_LIMITS.verified.services} services, ${TIER_LIMITS.verified.products} products, Verified badge` },
-                      { key: 'featured', title: 'Featured', price: 'NPR 4,000/month', desc: `Everything in Verified, shown at the top of the directory and on the homepage` },
-                    ].map(t => (
-                      <div key={t.key} onClick={() => update('tier', t.key)} style={{ cursor: 'pointer', background: form.tier === t.key ? '#FFD23F' : '#fff', border: `2px solid ${form.tier === t.key ? '#1A1A1A' : '#D1D5DB'}`, borderRadius: 12, padding: '10px 12px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontWeight: 900, fontSize: 13, color: '#1A1A1A' }}><span>{form.tier === t.key ? '● ' : '○ '}{t.title}</span><span style={{ color: '#B45309' }}>{t.price}</span></div>
-                        <div style={{ fontSize: 12, color: '#4B5563', fontWeight: 500, marginTop: 2 }}>{t.desc}</div>
-                      </div>
-                    ))}
+                  <div style={{ fontWeight: 900, fontSize: 15, color: '#1A1A1A' }}>Choose Your Plan · आफ्नो Plan छान्नुहोस्</div>
+                  <div style={{ fontSize: 13, color: '#4B5563', fontWeight: 600, margin: '4px 0 12px', lineHeight: 1.5 }}>
+                    <Bi en="Registering is FREE. You can upgrade later. Tap a plan to select it." ne="दर्ता FREE छ। पछि पनि plan परिवर्तन गर्न मिल्छ। Plan छान्न त्यसमा थिच्नुहोस्।" />
                   </div>
-                  {form.tier !== 'basic' && (
-                    <div style={{ fontSize: 12, color: '#166534', fontWeight: 700, marginTop: 10, lineHeight: 1.5 }}>
-                      We will contact you to complete payment. Your page goes live on the free plan after review, and we upgrade it once you pay.
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {[
+                      { key: 'basic', title: 'Free', price: 'NPR 0', points: [
+                        ['Your own business page', 'आफ्नै Business Page'],
+                        ['Business name, address and phone', 'Business को नाम, ठेगाना र फोन नम्बर'],
+                        [`Up to ${TIER_LIMITS.basic.photos} photos and ${TIER_LIMITS.basic.services} services`, `बढीमा ${TIER_LIMITS.basic.photos} वटा फोटो र ${TIER_LIMITS.basic.services} वटा service`],
+                        ['No products section', 'Product राख्ने सुविधा हुँदैन'],
+                      ] },
+                      { key: 'verified', title: 'Verified', price: 'NPR 1,500 / month', points: [
+                        ['Everything in Free', 'Free मा भएका सबै'],
+                        [`Up to ${TIER_LIMITS.verified.photos} photos, ${TIER_LIMITS.verified.services} services and ${TIER_LIMITS.verified.products} products`, `बढीमा ${TIER_LIMITS.verified.photos} वटा फोटो, ${TIER_LIMITS.verified.services} वटा service र ${TIER_LIMITS.verified.products} वटा product`],
+                        ['Green Verified badge on your page', 'तपाईंको page मा हरियो Verified Badge'],
+                        ['May be shown on the HamroPets homepage', 'HamroPets को Homepage मा देखिन सक्छ'],
+                      ] },
+                      { key: 'featured', title: 'Featured', price: 'NPR 4,000 / month', points: [
+                        ['Everything in Verified', 'Verified मा भएका सबै'],
+                        ['Shown at the very top of the Vets directory', 'Vets Directory मा सबैभन्दा माथि देखिन्छ'],
+                        ['Gold Featured badge on your page', 'तपाईंको page मा सुनौलो Featured Badge'],
+                        ['One promotional post a month on HamroPets social media', 'हरेक महिना HamroPets को Social Media मा एउटा promotional post'],
+                      ] },
+                    ].map(t => {
+                      const on = form.tier === t.key
+                      return (
+                        <div key={t.key} onClick={() => update('tier', t.key)} style={{ cursor: 'pointer', background: on ? '#FFF6CC' : '#fff', border: `2.5px solid ${on ? '#1A1A1A' : '#D1D5DB'}`, borderRadius: 12, padding: '12px 14px', boxShadow: on ? '3px 3px 0px #1A1A1A' : 'none' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <span style={{ fontWeight: 900, fontSize: 15, color: '#1A1A1A' }}>{on ? '✅ ' : '⚪ '}{t.title}</span>
+                            <span style={{ fontWeight: 900, fontSize: 13, color: '#B45309' }}>{t.price}</span>
+                          </div>
+                          <ul style={{ margin: '8px 0 0', paddingLeft: 20, listStyle: 'disc', fontSize: 13, color: '#374151', fontWeight: 500, lineHeight: 1.5 }}>
+                            {t.points.map(([en, ne]) => <li key={en} style={{ marginBottom: 4 }}><Bi en={en} ne={ne} /></li>)}
+                          </ul>
+                          <div style={{ marginTop: 10, textAlign: 'center', border: '2px solid #1A1A1A', borderRadius: 10, padding: '7px 10px', fontWeight: 900, fontSize: 13, background: on ? '#58CC02' : '#fff', color: on ? '#fff' : '#1A1A1A' }}>
+                            {on ? '✓ Selected · छानियो' : 'Select Plan · Plan छान्नुहोस्'}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <details style={{ marginTop: 12, fontSize: 13, color: '#374151', fontWeight: 600 }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 800 }}>What does Verified mean? / Verified को अर्थ के हो?</summary>
+                    <div style={{ marginTop: 6, lineHeight: 1.6 }}>
+                      <Bi en="Our HamroPets team checks your business details to make sure your business is real before giving you the green Verified badge. Verified means your business has been checked by HamroPets. It does not guarantee the quality of your products or services." ne="HamroPets को team ले तपाईंको business साँच्चिकै सञ्चालनमा छ कि छैन भनेर जाँच गरेपछि मात्र हरियो Verified Badge राखिन्छ। यसको अर्थ तपाईंको business HamroPets बाट जाँच गरिएको हो। सामान वा service को गुणस्तरको ग्यारेन्टी भने होइन।" />
                     </div>
-                  )}
+                  </details>
+                  <div style={{ fontSize: 13, color: form.tier === 'basic' ? '#4B5563' : '#166534', fontWeight: 700, marginTop: 12, lineHeight: 1.6 }}>
+                    {form.tier === 'basic'
+                      ? <Bi en="You are on the Free plan. Nothing to pay." ne="तपाईं Free Plan मा हुनुहुन्छ। केही तिर्नु पर्दैन।" />
+                      : <Bi en={`No online payment needed. Submit your listing first. Our team will call or WhatsApp you to arrange payment (NPR ${form.tier === 'verified' ? '1,500' : '4,000'} per month, month to month). Your page stays on the Free plan until we receive payment, then we switch on your plan.`} ne={`Online पैसा तिर्नु पर्दैन। पहिला listing submit गर्नुहोस्। हाम्रो team ले फोन वा WhatsApp गरेर payment मिलाउनेछ (महिनाको NPR ${form.tier === 'verified' ? '1,500' : '4,000'}, महिना–महिना)। Payment नआउञ्जेल तपाईंको page Free Plan मै रहन्छ। पैसा प्राप्त भएपछि तपाईंले छानेको plan सुरु हुन्छ।`} />}
+                  </div>
                 </div>
+                )}
                 <div>
                   <label style={labelStyle}>Services ({form.services.length}/{limits.services})</label>
                   {form.services.map((s, i) => (

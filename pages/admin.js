@@ -2,6 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { moveItem } from '../lib/order'
+import { addMonthsISO } from '../lib/business'
 
 export default function Admin() {
   const [tab, setTab] = useState('pets_pending')
@@ -679,7 +680,7 @@ PLEASE GENERATE:
                         <label style={{ fontWeight: 800 }}>Tier:{' '}
                           <select value={item.tier || 'basic'} onChange={async (e) => {
                             setActionLoading(item.id)
-                            const r = await fetch('/api/admin/update-vet-listing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item.id, tier: e.target.value }) })
+                            const r = await fetch('/api/admin/update-vet-listing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item.id, tier: e.target.value, tier_until: null }) })
                             if (!r.ok) alert('Could not change tier')
                             setActionLoading(null)
                             fetchListings()
@@ -689,6 +690,22 @@ PLEASE GENERATE:
                             <option value="featured">Featured</option>
                           </select>
                         </label>
+                        {item.status === 'approved' && (item.tier || 'basic') === 'basic' && (
+                          <button onClick={async () => {
+                            if (!confirm(`Give ${item.business_name} Verified free for 3 months (founding offer)?`)) return
+                            setActionLoading(item.id)
+                            const until = addMonthsISO(new Date().toISOString().slice(0, 10), 3)
+                            const r = await fetch('/api/admin/update-vet-listing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item.id, tier: 'verified', tier_until: until }) })
+                            if (!r.ok) alert('Could not give the founding offer')
+                            setActionLoading(null)
+                            fetchListings()
+                          }} style={{ background: '#E8F9ED', border: '2px solid #000', borderRadius: 8, padding: '6px 10px', fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12 }}>🎁 Give 3 months free Verified</button>
+                        )}
+                        {item.tier_until && (
+                          <span style={{ fontWeight: 800, color: item.tier_until < new Date().toISOString().slice(0, 10) ? '#DC2626' : '#166534' }}>
+                            Free {item.tier} until {item.tier_until}{item.tier_until < new Date().toISOString().slice(0, 10) ? ' (ENDED: set tier back to Basic or collect payment)' : ''}
+                          </span>
+                        )}
                         <span style={{ color: '#666', fontWeight: 700 }}>{(item.services || []).length} services · {(item.products || []).length} products · {(item.photos || []).length} photos</span>
                         {item.slug && item.status === 'approved' && <a href={`/vets/${item.slug}`} target="_blank" rel="noreferrer" style={{ fontWeight: 800, color: '#166534' }}>View page →</a>}
                         {item.status === 'approved' && (

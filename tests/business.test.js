@@ -255,3 +255,17 @@ test('isValidEmail accepts normal addresses and rejects junk', () => {
   assert.equal(isValidEmail(''), false)
   assert.equal(isValidEmail(null), false)
 })
+
+import { addMonthsISO } from '../lib/business.js'
+test('addMonthsISO adds calendar months and clamps to month end', () => {
+  assert.equal(addMonthsISO('2026-12-19', 3), '2027-03-19')
+  assert.equal(addMonthsISO('2026-11-30', 3), '2027-02-28')
+  assert.equal(addMonthsISO('2026-01-31', 1), '2026-02-28')
+  assert.equal(addMonthsISO('garbage', 3), null)
+})
+
+test('buildVetUpdate accepts tier_until as a date or null and rejects junk', () => {
+  assert.equal(buildVetUpdate({ tier_until: '2027-03-19' }, 'verified').data.tier_until, '2027-03-19')
+  assert.equal(buildVetUpdate({ tier_until: null }, 'verified').data.tier_until, null)
+  assert.equal(buildVetUpdate({ tier_until: 'tomorrow' }, 'verified').error, 'Invalid tier_until')
+})
