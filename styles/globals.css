@@ -117,3 +117,8 @@ button {
   .hp-wave span:nth-child(2n) { transform: scaleY(.9); }
   .hp-promo-btn { transition: none; }
 }
+
+.hp-cta-go { align-self: flex-start; display: inline-block; margin-top: 8px; padding: 7px 14px; border: 2.5px solid #1A1A1A; border-radius: 999px; box-shadow: 2px 2px 0 #1A1A1A; color: #1A1A1A; font-size: 13.5px; font-weight: 900; line-height: 1.2; white-space: nowrap; max-width: none !important; }
+.hp-cta:hover .hp-cta-go, .hp-cta-more:hover .hp-cta-go { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #1A1A1A; }
+.hp-cta-biz .hp-cta-offer { max-width: 60%; background: transparent; border: 0; padding: 0; margin-top: 6px; color: #166534; font-size: 12.5px; font-weight: 800; }
+@media (min-width: 640px) { .hp-cta-go { font-size: 15px; padding: 8px 18px; } .hp-cta-biz { min-height: 170px; } }
