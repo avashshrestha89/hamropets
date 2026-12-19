@@ -244,3 +244,14 @@ test('buildNewListing requires a valid business email and a description', () => 
   assert.equal(buildNewListing({ ...goodBody, email: 'a@b.com', description: '  ' }, []).error, 'Missing required fields')
   assert.ok(buildNewListing({ ...goodBody, email: 'a@b.com', description: 'We treat pets' }, []).row)
 })
+
+import { isValidEmail } from '../lib/business.js'
+test('isValidEmail accepts normal addresses and rejects junk', () => {
+  assert.equal(isValidEmail('clinic@example.com'), true)
+  assert.equal(isValidEmail('  pets.care@mail.co.np '), true)
+  assert.equal(isValidEmail('sita@gmail.com'), true)
+  assert.equal(isValidEmail('no-at-sign.com'), false)
+  assert.equal(isValidEmail('a@b'), false)
+  assert.equal(isValidEmail(''), false)
+  assert.equal(isValidEmail(null), false)
+})

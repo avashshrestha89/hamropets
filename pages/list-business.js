@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
-import { TIER_LIMITS, DAYS, TIME_OPTIONS, buildHoursText } from '../lib/business'
+import { TIER_LIMITS, DAYS, TIME_OPTIONS, buildHoursText, isValidEmail } from '../lib/business'
 
 export default function ListBusiness() {
   const [isMobile, setIsMobile] = useState(false)
@@ -210,7 +210,7 @@ export default function ListBusiness() {
                   <label style={labelStyle}>Description *</label>
                   <textarea rows={4} value={form.description} onChange={e => update('description', e.target.value)} placeholder="Tell pet owners about your services, experience, specialties..." style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }} />
                 </div>
-                <button onClick={() => { if (!form.businessName || !form.phone) { alert('Please fill in Business Name and Phone.'); return } if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email.trim())) { alert('Please enter a valid business email.'); return } if (!form.description.trim()) { alert('Please add a short description of your business.'); return } setStep(2) }} style={{ background: '#FFD23F', color: '#1A1A1A', padding: '14px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 15, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '3px 3px 0px #B45309' }}>
+                <button onClick={() => { if (!form.businessName || !form.phone) { alert('Please fill in Business Name and Phone.'); return } if (!isValidEmail(form.email)) { alert('Please enter a valid business email.'); return } if (!form.description.trim()) { alert('Please add a short description of your business.'); return } setStep(2) }} style={{ background: '#FFD23F', color: '#1A1A1A', padding: '14px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 15, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '3px 3px 0px #B45309' }}>
                   Next: Location →
                 </button>
               </div>
