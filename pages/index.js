@@ -342,7 +342,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
   <span className="hp-cta-title">List Your Business</span>
   <span className="hp-cta-sub">Vets, pet shops and groomers. Free page.</span>
   <span className="hp-cta-ne">तपाईंको business को FREE page बनाउनुहोस्</span>
-  <span className="hp-cta-go" style={{ background: '#58CC02' }}>List Your Page Free →</span>
+  <span className="hp-cta-go" style={{ background: '#38BDF8' }}>List Your Page Free →</span>
   {FOUNDING_OFFER_ACTIVE && <span className="hp-cta-offer">First 30 get Verified free for 3 months</span>}
 </Link>
 <div style={{ background: '#FAFAFA', border: '2px solid #1A1A1A', borderRadius: 16, padding: '16px 20px', marginBottom: 28, boxShadow: '3px 3px 0px #1A1A1A' }}>
