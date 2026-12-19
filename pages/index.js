@@ -337,7 +337,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
     <span className="hp-cta-go" style={{ background: '#FF6B4A', color: '#fff' }}>Report or search →</span>
   </Link>
 </div>
-<Link href="/submit-pet" className="hp-cta-more"><span>Need to rehome a pet?</span> <strong className="hp-cta-go" style={{ background: '#FFD23F' }}>Submit a Pet →</strong></Link>
+<Link href="/submit-pet" className="hp-cta-more"><span>Need to rehome a pet?</span> <strong className="hp-cta-go" style={{ background: '#FFD23F' }}>Submit for Adoption →</strong></Link>
 <Link href="/list-business" className="hp-cta hp-cta-biz">
   <span className="hp-cta-title">List Your Business</span>
   <span className="hp-cta-sub">Vets, pet shops and groomers. Free page.</span>
