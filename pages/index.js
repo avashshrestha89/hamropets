@@ -327,11 +327,11 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
 </button>
 <div className="hp-cta-row">
   <Link href="/adopt" className="hp-cta hp-cta-primary">
-    <span className="hp-cta-title">🐾 Find a Pet</span>
+    <span className="hp-cta-title">Find a Pet</span>
     <span className="hp-cta-sub">Adopt a companion</span>
   </Link>
   <Link href="/lost-found" className="hp-cta hp-cta-alert">
-    <span className="hp-cta-title">🔍 Lost &amp; Found</span>
+    <span className="hp-cta-title">Lost &amp; Found</span>
     <span className="hp-cta-sub">Find or report a missing pet</span>
   </Link>
 </div>
