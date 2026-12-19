@@ -152,22 +152,7 @@ export default function ListBusiness() {
           {/* HEADER */}
           <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 12, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>🏥 For Businesses</span>
           <h1 style={{ fontSize: isMobile ? 28 : 38, fontWeight: 900, color: '#1A1A1A', margin: '0 0 8px', letterSpacing: -1 }}>List Your Business</h1>
-          <p style={{ color: '#6B7280', fontSize: isMobile ? 14 : 15, fontWeight: 500, marginBottom: 28 }}>Basic listing is free · Featured placement from NPR 4,000/month</p>
-
-          {/* TIER SELECTOR */}
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 12, marginBottom: 28 }}>
-            {[
-              { key: 'basic', label: 'Basic', price: 'Free', desc: 'Name, address, phone', color: '#fff' },
-              { key: 'verified', label: 'Verified', price: 'NPR 1,500/mo', desc: 'Logo, hours, WhatsApp button', color: '#E8F9ED' },
-              { key: 'featured', label: 'Featured', price: 'NPR 4,000/mo', desc: 'Top placement, photos, reviews', color: '#FFD23F' },
-            ].map(t => (
-              <div key={t.key} onClick={() => update('tier', t.key)} style={{ background: form.tier === t.key ? t.color : '#fff', borderRadius: 14, border: `2.5px solid ${form.tier === t.key ? '#1A1A1A' : '#E5E7EB'}`, padding: '14px 16px', cursor: 'pointer', boxShadow: form.tier === t.key ? '3px 3px 0px #1A1A1A' : 'none', display: 'flex', flexDirection: isMobile ? 'row' : 'column', alignItems: isMobile ? 'center' : 'flex-start', gap: isMobile ? 12 : 0 }}>
-                <div style={{ fontWeight: 900, fontSize: 15, color: '#1A1A1A' }}>{t.label}</div>
-                <div style={{ fontWeight: 800, fontSize: 13, color: '#FF6B35', marginTop: isMobile ? 0 : 2 }}>{t.price}</div>
-                {!isMobile && <div style={{ fontSize: 12, color: '#888', marginTop: 4, fontWeight: 500 }}>{t.desc}</div>}
-              </div>
-            ))}
-          </div>
+          <p style={{ color: '#6B7280', fontSize: isMobile ? 14 : 15, fontWeight: 500, marginBottom: 28 }}>Free to list · Takes about 3 minutes</p>
 
           {/* STEP INDICATOR */}
           <div style={{ display: 'flex', gap: 0, marginBottom: 28, border: '2px solid #1A1A1A', borderRadius: 14, overflow: 'hidden', boxShadow: '3px 3px 0px #1A1A1A' }}>
@@ -249,7 +234,7 @@ export default function ListBusiness() {
             <div style={{ background: '#fff', borderRadius: 20, border: '2px solid #1A1A1A', padding: isMobile ? '20px 16px' : '32px', boxShadow: '4px 4px 0px #1A1A1A' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <div style={{ background: '#FFFBDE', borderRadius: 12, padding: '12px 16px', border: '1.5px solid #FFD23F', fontSize: 13, color: '#92400E', fontWeight: 600 }}>
-                  This fills your own page on HamroPets. Your {form.tier} plan shows up to {limits.photos} photos, {limits.services} services{limits.products ? ` and ${limits.products} products` : ''}. {limits.products === 0 ? 'Products are for Verified and Featured pages. ' : ''}Everything is optional. You can edit later.
+                  This fills your own page on HamroPets. Everything here is optional, and you can edit it later.{form.tier === 'basic' ? ` A free listing shows up to ${limits.photos} photos and ${limits.services} services.` : ''}
                 </div>
                 <div>
                   <label style={labelStyle}>Opening hours</label>
@@ -305,13 +290,34 @@ export default function ListBusiness() {
                       </div>
                     ))}
                   </div>
-                  {form.photos.length < 8 && (
+                  {form.photos.length < limits.photos && (
                     <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => { const url = await uploadImage(e.target.files[0], 'photo'); if (url) addItem('photos', url); e.target.value = '' }} style={{ fontSize: 13 }} />
                   )}
                   {uploadingKey === 'photo' && <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>Uploading...</div>}
                 </div>
+                <div style={{ background: '#F0FDF4', borderRadius: 14, border: '2px solid #1A1A1A', padding: '14px 16px' }}>
+                  <div style={{ fontWeight: 900, fontSize: 14, color: '#1A1A1A', marginBottom: 4 }}>Want your page to stand out?</div>
+                  <div style={{ fontSize: 12, color: '#4B5563', fontWeight: 600, marginBottom: 10, lineHeight: 1.5 }}>Choose a plan to unlock more. You stay on the free plan unless you pick one.</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {[
+                      { key: 'basic', title: 'Free', price: 'NPR 0', desc: `${TIER_LIMITS.basic.photos} photos, ${TIER_LIMITS.basic.services} services` },
+                      { key: 'verified', title: 'Verified', price: 'NPR 1,500/month', desc: `${TIER_LIMITS.verified.photos} photos, ${TIER_LIMITS.verified.services} services, ${TIER_LIMITS.verified.products} products, Verified badge` },
+                      { key: 'featured', title: 'Featured', price: 'NPR 4,000/month', desc: `Everything in Verified, shown at the top of the directory and on the homepage` },
+                    ].map(t => (
+                      <div key={t.key} onClick={() => update('tier', t.key)} style={{ cursor: 'pointer', background: form.tier === t.key ? '#FFD23F' : '#fff', border: `2px solid ${form.tier === t.key ? '#1A1A1A' : '#D1D5DB'}`, borderRadius: 12, padding: '10px 12px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontWeight: 900, fontSize: 13, color: '#1A1A1A' }}><span>{form.tier === t.key ? '● ' : '○ '}{t.title}</span><span style={{ color: '#B45309' }}>{t.price}</span></div>
+                        <div style={{ fontSize: 12, color: '#4B5563', fontWeight: 500, marginTop: 2 }}>{t.desc}</div>
+                      </div>
+                    ))}
+                  </div>
+                  {form.tier !== 'basic' && (
+                    <div style={{ fontSize: 12, color: '#166534', fontWeight: 700, marginTop: 10, lineHeight: 1.5 }}>
+                      We will contact you to complete payment. Your page goes live on the free plan after review, and we upgrade it once you pay.
+                    </div>
+                  )}
+                </div>
                 <div>
-                  <label style={labelStyle}>Services ({form.services.length}/10)</label>
+                  <label style={labelStyle}>Services ({form.services.length}/{limits.services})</label>
                   {form.services.map((s, i) => (
                     <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                       <input value={s.name} onChange={e => patchItem('services', i, { name: e.target.value })} placeholder="e.g. Vaccination" style={{ ...inputStyle, flex: 2 }} />
@@ -319,10 +325,15 @@ export default function ListBusiness() {
                       <button type="button" onClick={() => removeItem('services', i)} style={{ border: '2px solid #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 900, padding: '0 12px' }}>×</button>
                     </div>
                   ))}
-                  {form.services.length < 10 && <button type="button" onClick={() => addItem('services', { name: '', price: '' })} style={{ border: '2px dashed #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 800, padding: '8px 14px', fontFamily: 'inherit' }}>+ Add service</button>}
+                  {form.services.length < limits.services && <button type="button" onClick={() => addItem('services', { name: '', price: '' })} style={{ border: '2px dashed #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 800, padding: '8px 14px', fontFamily: 'inherit' }}>+ Add service</button>}
                 </div>
+                {limits.products === 0 ? (
+                  <div style={{ background: '#F3F4F6', borderRadius: 12, border: '2px dashed #9CA3AF', padding: '12px 16px', fontSize: 13, color: '#6B7280', fontWeight: 600 }}>
+                    🔒 Products section: available on Verified and Featured plans. Pick a plan above to add products.
+                  </div>
+                ) : (
                 <div>
-                  <label style={labelStyle}>Products ({form.products.length}/12){limits.products === 0 ? ' · Verified and Featured only' : ''}</label>
+                  <label style={labelStyle}>Products ({form.products.length}/{limits.products})</label>
                   {form.products.map((p, i) => (
                     <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       {p.photo && <img src={p.photo} alt="" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 8, border: '2px solid #1A1A1A' }} />}
@@ -332,8 +343,9 @@ export default function ListBusiness() {
                       <button type="button" onClick={() => removeItem('products', i)} style={{ border: '2px solid #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 900, padding: '8px 12px' }}>×</button>
                     </div>
                   ))}
-                  {form.products.length < 12 && <button type="button" onClick={() => addItem('products', { name: '', price: '', photo: '' })} style={{ border: '2px dashed #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 800, padding: '8px 14px', fontFamily: 'inherit' }}>+ Add product</button>}
+                  {form.products.length < limits.products && <button type="button" onClick={() => addItem('products', { name: '', price: '', photo: '' })} style={{ border: '2px dashed #1A1A1A', background: '#fff', borderRadius: 10, cursor: 'pointer', fontWeight: 800, padding: '8px 14px', fontFamily: 'inherit' }}>+ Add product</button>}
                 </div>
+                )}
                 <div style={{ display: 'flex', gap: 12 }}>
                   <button onClick={() => setStep(2)} style={{ flex: 1, background: '#fff', color: '#1A1A1A', padding: '13px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>← Back</button>
                   <button onClick={() => setStep(4)} disabled={!!uploadingKey} style={{ flex: 2, background: '#FFD23F', color: '#1A1A1A', padding: '13px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 14, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '3px 3px 0px #1A1A1A' }}>Next: Your Contact →</button>
