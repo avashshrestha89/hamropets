@@ -1,3 +1,4 @@
+import { trackEvent } from '../../../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -54,7 +55,7 @@ export default function AdoptApply({ pet }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, petId: pet.id, petName: pet.pet_name }),
       })
-      if (res.ok) setSubmitted(true)
+      if (res.ok) { trackEvent('adoption_application'); setSubmitted(true) }
       else alert('Something went wrong. Please try again.')
     } catch (err) {
       alert('Something went wrong. Please try again.')

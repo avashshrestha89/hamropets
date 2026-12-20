@@ -2,11 +2,23 @@ import '../styles/globals.css'
 import { Analytics } from '@vercel/analytics/react'
 import Head from 'next/head'
 import Script from 'next/script'
+import { useEffect } from 'react'
+import { trackEvent, linkEventFor } from '../lib/analytics'
 
 // Google Analytics 4. Does nothing until NEXT_PUBLIC_GA_ID (e.g. G-XXXXXXXXXX) is set in Vercel.
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID
 
 export default function App({ Component, pageProps }) {
+  // Count every tap on a WhatsApp link, on any page, with one listener.
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target.closest && e.target.closest('a[href]')
+      const name = a && linkEventFor(a.href)
+      if (name) trackEvent(name, { page_path: window.location.pathname })
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
   return (
     <>
       <Head>

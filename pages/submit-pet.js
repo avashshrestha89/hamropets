@@ -1,3 +1,4 @@
+import { trackEvent } from '../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -351,11 +352,11 @@ const handleImageSelect = async (e) => {
         const tierName = TIERS[boostTier].name
         const msg = encodeURIComponent(`Hi HamroPets! I want to activate ${tierName} (${amount}) for ${petName}.\n\nSpecies: ${form.species}\nLocation: ${form.ownerAddress}\nContact: ${form.ownerName} — ${form.ownerPhone}\n\nSending payment to 9851405178 now.`)
         const res = await fetch('/api/submit-pet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        if (res.ok) { setPaidSubmitted(true); window.open(`https://wa.me/9779851405178?text=${msg}`, '_blank') }
+        if (res.ok) { trackEvent('submit_pet', { boost_tier: boostTier }); setPaidSubmitted(true); window.open(`https://wa.me/9779851405178?text=${msg}`, '_blank') }
         else alert('Something went wrong. Please try again.')
       } else {
         const res = await fetch('/api/submit-pet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        if (res.ok) setSubmitted(true)
+        if (res.ok) { trackEvent('submit_pet', { boost_tier: 'free' }); setSubmitted(true) }
         else alert('Something went wrong. Please try again.')
       }
     } catch (err) { alert('Error: ' + err.message) }

@@ -1,3 +1,4 @@
+import { trackEvent } from '../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -76,7 +77,7 @@ export default function ListBusiness() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, hours: buildHoursText(schedule) }),
       })
-      if (res.ok) setSubmitted(true)
+      if (res.ok) { trackEvent('list_business'); setSubmitted(true) }
       else alert('Something went wrong. Please try again.')
     } catch (err) {
       alert('Something went wrong. Please try again.')

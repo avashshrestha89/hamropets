@@ -1,3 +1,4 @@
+import { trackEvent } from '../../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -34,7 +35,7 @@ function BookingForm({ walker, isMobile }) {
           ...form,
         }),
       })
-      if (res.ok) setSubmitted(true)
+      if (res.ok) { trackEvent('book_walker'); setSubmitted(true) }
       else alert('Something went wrong. Please try again.')
     } catch (err) {
       alert('Something went wrong.')

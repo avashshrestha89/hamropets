@@ -1,3 +1,4 @@
+import { trackEvent } from '../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -118,7 +119,7 @@ const handleNagarikUpload = async (e) => {
         headers: { 'Content-Type': 'application/json' },
      body: JSON.stringify({ ...form, area: `${form.city}, ${form.locality}`, nagarikScreenshot: nagarikUrl, profilePhoto: profilePhotoUrl }),
       })
-      if (res.ok) setSubmitted(true)
+      if (res.ok) { trackEvent('apply_walker'); setSubmitted(true) }
       else alert('Something went wrong. Please try again.')
     } catch (err) {
       alert('Something went wrong. Please try again.')

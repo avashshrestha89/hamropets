@@ -1,3 +1,4 @@
+import { trackEvent } from '../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -108,6 +109,7 @@ export default function LostFound() {
           body: JSON.stringify({ ...form, imageUrl: imageUrls[0], imageUrls, status: 'pending_payment' }),
         })
         if (res.ok) {
+          trackEvent('lost_found_report', { paid: true })
           setShowForm(null)
           setSubmitted(true)
           // Open WhatsApp
@@ -129,6 +131,7 @@ export default function LostFound() {
       })
       const data = await res.json()
       if (res.ok) {
+        trackEvent('lost_found_report', { paid: false })
         setSubmitted(true)
         setSubmittedId(data.id || null)
         setShowForm(null)
