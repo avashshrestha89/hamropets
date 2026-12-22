@@ -19,7 +19,7 @@ export async function getServerSideProps() {
    supabase.from('pet_listings').select('*').eq('is_featured', true).eq('status', 'approved').order('created_at', { ascending: false }).limit(3),
     supabase.from('walker_applications').select('id, full_name, area, city, locality, services, experience, profile_photo').eq('is_featured', true).eq('status', 'approved').order('created_at', { ascending: false }).limit(1),
   supabase.from('pet_listings').select('*').eq('is_super_featured', true).eq('status', 'approved').order('created_at', { ascending: false }).limit(2),
-    supabase.from('lost_found').select('*').eq('boost_tier', 'shield').eq('status', 'approved').order('created_at', { ascending: false }).limit(2),
+    supabase.from('lost_found').select('*').eq('boost_tier', 'shield').eq('status', 'approved').order('created_at', { ascending: false }).limit(3),
     // Featured lost & found reports. If the is_featured column does not exist yet, this returns an error and data is null, which is handled below.
     supabase.from('lost_found').select('*').eq('is_featured', true).eq('status', 'approved').order('created_at', { ascending: false }).limit(3),
   ])
