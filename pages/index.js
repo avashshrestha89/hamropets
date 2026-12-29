@@ -12,7 +12,8 @@ const supabase = createClient(
 
 export async function getServerSideProps() {
  const [{ data: featuredPets }, { data: featuredVets }, { data: featuredWalkers }, { data: lostFoundPets }, { data: starPets }, { data: starWalker }, { data: superPets }, { data: urgentLostPets }, { data: featuredLostPets }] = await Promise.all([
-    supabase.from('pet_listings').select('*').in('status', ['approved', 'adopted']).order('created_at', { ascending: false }).limit(8),
+    // Only pets that can still be adopted. Fetch a few extra so urgent and featured pets can be removed below without leaving gaps.
+    supabase.from('pet_listings').select('*').eq('status', 'approved').order('created_at', { ascending: false }).limit(16),
     supabase.from('vet_listings').select(PUBLIC_COLUMNS).eq('status', 'approved').in('tier', ['featured', 'verified']).order('created_at', { ascending: false }).limit(3),
     supabase.from('walker_applications').select('id, full_name, area, city, locality, services, experience, profile_photo').eq('status', 'approved').order('sort_order', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).limit(6),
     supabase.from('lost_found').select('*').eq('status', 'approved').order('created_at', { ascending: false }).limit(6),
@@ -26,8 +27,13 @@ export async function getServerSideProps() {
   // Featured reports get their own section under Urgent. Keep them out of the Recently Lost & Found panel so nothing shows twice.
   const pinnedLost = featuredLostPets || []
   const pinnedIds = new Set(pinnedLost.map(p => p.id))
+  // Urgent (Priority Shield) lost reports also have their own section, so keep them out of Recently Lost & Found too.
+  for (const p of (urgentLostPets || [])) pinnedIds.add(p.id)
   const recentLost = (lostFoundPets || []).filter(p => !pinnedIds.has(p.id))
-   return { props: { featuredLostPets: pinnedLost, featuredPets: featuredPets || [], featuredVets: featuredVets || [], featuredWalkers: featuredWalkers || [], lostFoundPets: recentLost, starPets: starPets || [], starWalker: starWalker?.[0] || null, superPet: superPets?.[0] || null, superPet2: superPets?.[1] || null, urgentLostPets: urgentLostPets || [] } }
+  // Pets Waiting for You: never repeat a pet already shown as urgent or featured.
+  const shownPetIds = new Set([...(superPets || []).slice(0, 2), ...(starPets || [])].map(p => p.id))
+  const waitingPets = (featuredPets || []).filter(p => !shownPetIds.has(p.id)).slice(0, 8)
+   return { props: { featuredLostPets: pinnedLost, featuredPets: waitingPets, featuredVets: featuredVets || [], featuredWalkers: featuredWalkers || [], lostFoundPets: recentLost, starPets: starPets || [], starWalker: starWalker?.[0] || null, superPet: superPets?.[0] || null, superPet2: superPets?.[1] || null, urgentLostPets: urgentLostPets || [] } }
 }
 function AutoScroller() {
   const photos = [
@@ -304,7 +310,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
           </div>
         )}
         {/* HERO */}
-        <div style={{ background: '#FFFFFF', padding: isMobile ? '40px 16px 24px' : '72px 28px 32px', borderBottom: '3px solid #1A1A1A', position: 'relative', overflow: 'hidden' }}>
+        <div data-section="hero" style={{ background: '#FFFFFF', padding: isMobile ? '28px 16px 24px' : '64px 28px 32px', borderBottom: '3px solid #1A1A1A', position: 'relative', overflow: 'hidden' }}>
           <div style={{ maxWidth: 860, margin: '0 auto', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: isMobile ? 32 : 48, alignItems: 'center' }}>
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#FFD23F', border: '2.5px solid #1A1A1A', borderRadius: 999, padding: '7px 18px', marginBottom: 20, boxShadow: '3px 3px 0px #B45309' }}>
@@ -325,47 +331,25 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
     <span className="hp-led-item"><b>400K+</b> views a month<span className="hp-led-sep" /></span><span className="hp-led-item">Nepal's #1 pet platform by reach<span className="hp-led-sep" /></span>
   </span>
 </button>
-<div className="hp-cta-row">
-  <Link href="/adopt" className="hp-cta hp-cta-primary">
-    <span className="hp-cta-title">Find a Pet</span>
-    <span className="hp-cta-sub">Adopt a companion</span>
-    <span className="hp-cta-go" style={{ background: '#58CC02' }}>Browse pets →</span>
+<Link href="/adopt" className="hp-cta hp-cta-primary" data-cta="hero_find_pet">
+  <span className="hp-cta-title">Find a Pet</span>
+  <span className="hp-cta-sub">Adopt a companion</span>
+  <span className="hp-cta-go" style={{ background: '#58CC02' }}>Browse pets →</span>
+</Link>
+<div className="hp-mini-row">
+  <Link href="/lost-found" className="hp-mini hp-mini-alert" data-cta="hero_lost_found">
+    <span className="hp-mini-title">Lost &amp; Found</span>
+    <span className="hp-mini-sub">Find or report a missing pet</span>
+    <span className="hp-mini-go">Report or search →</span>
   </Link>
-  <Link href="/lost-found" className="hp-cta hp-cta-alert">
-    <span className="hp-cta-title">Lost &amp; Found</span>
-    <span className="hp-cta-sub">Find or report a missing pet</span>
-    <span className="hp-cta-go" style={{ background: '#FF6B4A', color: '#fff' }}>Report or search →</span>
+  <Link href="/submit-pet" className="hp-mini hp-mini-rehome" data-cta="hero_rehome">
+    <span className="hp-mini-title">Need to rehome a pet?</span>
+    <span className="hp-mini-go">Submit for Adoption →</span>
   </Link>
 </div>
-<Link href="/submit-pet" className="hp-cta-more"><span>Need to rehome a pet?</span> <strong className="hp-cta-go" style={{ background: '#FFD23F' }}>Submit for Adoption →</strong></Link>
-<Link href="/list-business" className="hp-cta hp-cta-biz">
-  <span className="hp-cta-title">List Your Business</span>
-  <span className="hp-cta-sub">Vets, pet shops and groomers. Free page.</span>
-  <span className="hp-cta-ne">तपाईंको business को FREE page बनाउनुहोस्</span>
-  <span className="hp-cta-go" style={{ background: '#38BDF8' }}>List Your Page Free →</span>
-  {FOUNDING_OFFER_ACTIVE && <span className="hp-cta-offer">First 30 get Verified free for 3 months</span>}
-</Link>
-<div style={{ background: '#FAFAFA', border: '2px solid #1A1A1A', borderRadius: 16, padding: '16px 20px', marginBottom: 28, boxShadow: '3px 3px 0px #1A1A1A' }}>
-  <p style={{ color: '#374151', fontSize: isMobile ? 13 : 15, lineHeight: 1.7, fontWeight: 500, margin: '0 0 14px', fontFamily: "'DM Sans', sans-serif" }}>
-    <strong style={{ color: '#1A1A1A' }}>HamroPets</strong> is Nepal's first dedicated pet services platform presented by <strong style={{ color: '#1A1A1A' }}>Adopt a Dog Nepal</strong> — a nonprofit since April 2018 that has rehomed over <span style={{ background: '#FFD23F', padding: '1px 6px', borderRadius: 4, fontWeight: 800, color: '#1A1A1A' }}>1000+ pets</span> across Nepal. All adoptions are <span style={{ background: '#E8F9ED', padding: '1px 6px', borderRadius: 4, fontWeight: 800, color: '#166534' }}>100% free</span>.
-  </p>
-  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-    {[
-      ['🐾', 'Free Pet Adoption'],
-      ['🪪', 'ID-Verified Walkers · NPR 300/walk'],
-      ['🏡', 'Cage-Free Sitting · NPR 700/day'],
-      ['🏥', 'Vet Directory · KTM Valley'],
-      ['🔍', 'Lost & Found Pets'],
-    ].map(([emoji, label]) => (
-      <span key={label} style={{ background: '#fff', border: '1.5px solid #1A1A1A', borderRadius: 999, padding: '5px 12px', fontSize: isMobile ? 11 : 12, fontWeight: 700, color: '#1A1A1A', display: 'inline-flex', alignItems: 'center', gap: 5, boxShadow: '1.5px 1.5px 0px #1A1A1A' }}>
-        {emoji} {label}
-      </span>
-    ))}
-  </div>
-</div>            
-              <div style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: isMobile ? 8 : 12, marginTop: isMobile ? 18 : 28, maxWidth: 520 }}>
                 {[['1000+', 'Pets Rehomed', '#2F7A00'], ['100% Free', 'Adoption Forever', '#C2410C'], ['24hr', 'Review Time', '#7B5EA7']].map(([v, l, c]) => (
-                  <div key={l} style={{ background: '#fff', borderRadius: 14, padding: '10px 16px', border: '2px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A' }}>
+                  <div key={l} style={{ background: '#fff', borderRadius: 14, padding: isMobile ? '8px 10px' : '10px 16px', border: '2px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A' }}>
                     <div style={{ color: c, fontWeight: 900, fontSize: isMobile ? 18 : 22, lineHeight: 1 }}>{v}</div>
                     <div style={{ color: '#6B7280', fontSize: 11, marginTop: 3, fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}>{l}</div>
                   </div>
@@ -377,75 +361,9 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
                 </div>
       </div>
 
-      {/* FULL WIDTH AUTO SCROLLER BANNER */}
-      <div style={{ width: '100%', borderBottom: '3px solid #1A1A1A' }}>
-        <AutoScroller />
-      </div>
-
-      {/* SWOR AI PROMO: bold dark band, right under the photo scroller. Set SWOR_BANNER_VIDEO to an mp4 path in /public to add a looping clip behind the text. */}
-      <div className="hp-swor" style={{ borderBottom: '3px solid #1A1A1A' }}>
-        {SWOR_BANNER_VIDEO && (
-          <video className="hp-swor-video" autoPlay muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} poster={SWOR_BANNER_POSTER || undefined}>
-            <source src={SWOR_BANNER_VIDEO} type="video/mp4" />
-          </video>
-        )}
-        <div className="hp-swor-inner" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '26px 16px' : '34px 28px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', justifyContent: 'space-between', gap: isMobile ? 18 : 32, position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 16 : 22, minWidth: 0 }}>
-            <div aria-hidden="true" className="hp-wave hp-wave-lg"><span /><span /><span /><span /><span /><span /><span /></div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 11, fontWeight: 800, color: '#FFD23F', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>Also from us</div>
-              <h3 style={{ margin: 0, fontSize: isMobile ? 21 : 28, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.2 }}>Swor AI: the Nepali voice behind our pet videos</h3>
-              <p style={{ margin: '6px 0 0', fontSize: isMobile ? 14 : 16, color: '#E5E7EB', fontWeight: 500, lineHeight: 1.5 }}>Turn any text into a natural Nepali voiceover in seconds.</p>
-            </div>
-          </div>
-          <a href="https://sworai.com/?utm_source=hamropets&utm_medium=homepage_banner&utm_campaign=cross_promo" target="_blank" rel="noopener" className="hp-promo-btn hp-swor-btn" style={{ flexShrink: 0, textAlign: 'center', background: '#FF6B35', color: '#1A1A1A', padding: '14px 28px', minHeight: 52, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, fontSize: isMobile ? 16 : 17, fontWeight: 900, textDecoration: 'none', border: '2.5px solid #1A1A1A', whiteSpace: 'nowrap' }}>Try Swor AI <span className="hp-arrow" aria-hidden="true">→</span></a>
-        </div>
-      </div>
-
-      {/* HOW IT WORKS: plain list, no heading tag so the page outline is unchanged */}
-      <div style={{ background: '#FFFBEB', borderBottom: '2px solid #E5E7EB', padding: isMobile ? '20px 16px' : '28px 28px' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <p style={{ margin: '0 0 12px', fontSize: 12, fontWeight: 900, letterSpacing: 1, textTransform: 'uppercase', color: '#1A1A1A' }}>How it works · कसरी काम गर्छ</p>
-          <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: isMobile ? 10 : 16 }}>
-            {[
-              ['1', 'Browse', 'See reviewed pets, or report a lost or found pet.', 'पाल्तु जनावर हेर्नुहोस् वा हराएको रिपोर्ट गर्नुहोस्'],
-              ['2', 'Connect', 'Contact the owner or apply on the pet page.', 'मालिकसँग सम्पर्क गर्नुहोस् वा आवेदन दिनुहोस्'],
-              ['3', 'Bring them home', 'Meet the pet. Adoption is always free.', 'भेट्नुहोस्। पाल्न लिनु सधैं निःशुल्क'],
-            ].map(([n, t, d, ne]) => (
-              <li key={n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: '#fff', border: '2px solid #1A1A1A', borderRadius: 14, padding: '12px 14px', boxShadow: '3px 3px 0px #1A1A1A' }}>
-                <span aria-hidden="true" style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 999, background: '#58CC02', color: '#1A1A1A', border: '2px solid #1A1A1A', fontWeight: 900, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>
-                <span style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontWeight: 900, fontSize: 15, color: '#1A1A1A' }}>{t}</span>
-                  <span style={{ display: 'block', fontSize: 13, color: '#4B5563', lineHeight: 1.5, fontWeight: 500 }}>{d}</span>
-                  <span style={{ display: 'block', fontSize: 12, color: '#6B7280', lineHeight: 1.5, marginTop: 2 }}>{ne}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-
-      {/* SPECIES + LOCATION FILTER */}
-        <div style={{ background: '#FFFFFF', padding: isMobile ? '20px 16px' : '24px 28px', borderBottom: '2px solid #E5E7EB' }}>
-          <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 12 : 14, flexWrap: 'wrap', alignItems: isMobile ? 'flex-start' : 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 800, fontSize: 12, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 0.5 }}>Species:</span>
-              {[['Dogs', '#FF6B35'], ['Cats', '#7B5EA7'], ['Birds', '#38BDF8'], ['All Pets', '#58CC02']].map(([label, color]) => (
-                <Link key={label} href="/adopt" style={{ padding: isMobile ? '7px 14px' : '8px 18px', borderRadius: 10, border: '2px solid #1A1A1A', background: color, color: label === 'Cats' ? '#fff' : '#1A1A1A', fontSize: isMobile ? 12 : 13, fontWeight: 700, textDecoration: 'none', boxShadow: '2px 2px 0px #1A1A1A', display: 'inline-block' }}>{label}</Link>
-              ))}
-            </div>
-            {!isMobile && <div style={{ width: 2, height: 28, background: '#1A1A1A', margin: '0 10px' }} />}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 800, fontSize: 12, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 0.5 }}>📍 Area:</span>
-              {['All Nepal', 'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Pokhara'].map(loc => (
-                <Link key={loc} href={`/adopt?location=${loc}`} style={{ padding: isMobile ? '7px 12px' : '8px 16px', borderRadius: 10, border: '2px solid #1A1A1A', background: '#fff', color: '#1A1A1A', fontSize: isMobile ? 12 : 13, fontWeight: 600, textDecoration: 'none', boxShadow: '2px 2px 0px #1A1A1A', display: 'inline-block' }}>{loc}</Link>
-              ))}
-            </div>
-          </div>
-        </div>
 {/* SUPER URGENT — PRIORITY SHIELD */}
 {superPet && (
-  <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '60px 28px 0' }}>
+  <div data-section="urgent_pets" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '60px 28px 0' }}>
     <div style={{ marginBottom: 16 }}>
       <span style={{ background: '#FF3B30', color: '#fff', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #1A1A1A', animation: 'pulse 2s infinite' }}>🚨 URGENT</span>
     </div>
@@ -503,7 +421,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
 )}
 {/* SUPER URGENT PET 2 */}
 {superPet2 && (
-  <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '16px 16px 0' : '16px 28px 0' }}>
+  <div data-section="urgent_pets" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '16px 16px 0' : '16px 28px 0' }}>
     <div style={{ position: 'relative', display: 'block' }}>
       <Link href={`/pet/${superPet2.id}`} aria-label={`View ${superPet2.pet_name}`} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1, borderRadius: 20 }} />
       <div style={{ background: '#fff', borderRadius: 20, border: '4px solid #FF3B30', overflow: 'hidden', boxShadow: '6px 6px 0px #FF3B30', display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}>
@@ -536,9 +454,127 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
   </div>
 )}
 
+{/* STAR FEATURED PETS */}
+{starPets && starPets.length > 0 && (
+  <div data-section="featured_pets" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '60px 28px 0' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
+      <div>
+        <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>⭐ Featured</span>
+        <h2 style={{ fontSize: isMobile ? 26 : 34, fontWeight: 900, color: '#1A1A1A', margin: 0, letterSpacing: -0.5 }}>Featured Pets</h2>
+        <p style={{ color: '#6B7280', margin: '6px 0 0', fontSize: isMobile ? 13 : 14, fontWeight: 500, fontFamily: "'DM Sans', sans-serif" }}>Hand-picked pets looking for their forever home</p>
+      </div>
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))', gap: isMobile ? 12 : 20 }}>
+      {starPets.map(pet => {
+        const emoji = speciesEmoji[pet.species?.toLowerCase()] || '🐾'
+        const color = speciesColor[pet.species?.toLowerCase()] || '#58CC02'
+        return (
+          <Link key={pet.id} href={`/pet/${pet.id}`} style={{ textDecoration: 'none' }}>
+            <div style={{ background: '#FFFFFF', borderRadius: 16, border: '3px solid #FFD23F', overflow: 'hidden', boxShadow: '4px 4px 0px #B45309' }}>
+              <div style={{ height: isMobile ? 200 : 260, background: `linear-gradient(135deg, ${color}25, ${color}50)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 52 : 72, position: 'relative', borderBottom: '3px solid #FFD23F' }}>
+                {pet.images && pet.images.length > 0 ? <img src={pet.images[0]} alt={pet.pet_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#FFFBEB' }} /> : emoji}
+                <div style={{ position: 'absolute', top: 8, left: 8, background: '#FFD23F', color: '#1A1A1A', borderRadius: 999, fontSize: 10, fontWeight: 900, padding: '3px 10px', border: '1.5px solid #1A1A1A' }}>⭐ Featured</div>
+              </div>
+              <div style={{ padding: isMobile ? '10px 12px' : '14px 16px' }}>
+                <div style={{ fontWeight: 900, fontSize: isMobile ? 14 : 17, color: '#1A1A1A', marginBottom: 2 }}>{pet.pet_name}</div>
+                <div style={{ fontSize: isMobile ? 11 : 13, color: '#6B7280', fontWeight: 600 }}>{pet.breed || pet.species} · {[pet.age_years > 0 ? `${pet.age_years}y` : '', pet.age_months > 0 ? `${pet.age_months}m` : ''].filter(Boolean).join(' ') || '?'} · {pet.gender}</div>
+                <div style={{ fontSize: isMobile ? 10 : 12, color: '#9CA3AF', marginTop: 2, fontWeight: 500 }}>📍 {pet.location}</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTop: '1.5px dashed #FFD23F' }}>
+                  <span style={{ background: '#FFD23F', color: '#1A1A1A', fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>FREE Adoption</span>
+                  <span style={{ background: '#1A1A1A', color: '#FFD23F', fontSize: 10, fontWeight: 800, padding: '3px 10px', borderRadius: 999 }}>View →</span>
+                </div>
+              </div>
+            </div>
+          </Link>
+        )
+      })}
+    </div>
+  </div>
+)}
+      {/* SPECIES + LOCATION FILTER */}
+        <div data-section="pet_filters" style={{ background: '#FFFFFF', padding: isMobile ? '20px 16px' : '24px 28px', borderBottom: '2px solid #E5E7EB' }}>
+          <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 12 : 14, flexWrap: 'wrap', alignItems: isMobile ? 'flex-start' : 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 800, fontSize: 12, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 0.5 }}>Species:</span>
+              {[['Dogs', '#FF6B35'], ['Cats', '#7B5EA7'], ['Birds', '#38BDF8'], ['All Pets', '#58CC02']].map(([label, color]) => (
+                <Link key={label} href="/adopt" style={{ padding: isMobile ? '7px 14px' : '8px 18px', borderRadius: 10, border: '2px solid #1A1A1A', background: color, color: label === 'Cats' ? '#fff' : '#1A1A1A', fontSize: isMobile ? 12 : 13, fontWeight: 700, textDecoration: 'none', boxShadow: '2px 2px 0px #1A1A1A', display: 'inline-block' }}>{label}</Link>
+              ))}
+            </div>
+            {!isMobile && <div style={{ width: 2, height: 28, background: '#1A1A1A', margin: '0 10px' }} />}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 800, fontSize: 12, color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 0.5 }}>📍 Area:</span>
+              {['All Nepal', 'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Pokhara'].map(loc => (
+                <Link key={loc} href={`/adopt?location=${loc}`} style={{ padding: isMobile ? '7px 12px' : '8px 16px', borderRadius: 10, border: '2px solid #1A1A1A', background: '#fff', color: '#1A1A1A', fontSize: isMobile ? 12 : 13, fontWeight: 600, textDecoration: 'none', boxShadow: '2px 2px 0px #1A1A1A', display: 'inline-block' }}>{loc}</Link>
+              ))}
+            </div>
+          </div>
+        </div>
+        {/* FEATURED PETS */}
+        <div data-section="pets_waiting" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '60px 28px 0' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
+            <div>
+              <span style={{ background: '#58CC02', color: '#1a1a1a', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 800, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #166534' }}> Available Now</span>
+              <h2 style={{ fontSize: isMobile ? 26 : 34, fontWeight: 900, color: '#1A1A1A', margin: 0, letterSpacing: -0.5 }}>Pets Waiting for You</h2>
+              <p style={{ color: '#6B7280', margin: '6px 0 0', fontSize: isMobile ? 13 : 14, fontWeight: 500, fontFamily: "'DM Sans', sans-serif" }}>All reviewed & approved · Adoption is always free</p>
+            </div>
+            <Link href="/adopt" style={{ background: '#fff', color: '#1A1A1A', padding: '10px 18px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 13, fontWeight: 700, textDecoration: 'none', boxShadow: '3px 3px 0px #1A1A1A', display: 'inline-block' }}>View All →</Link>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: isMobile ? 12 : 20 }}>
+            {petsToShow.map(pet => {
+              const emoji = speciesEmoji[pet.species?.toLowerCase()] || '🐾'
+              const color = speciesColor[pet.species?.toLowerCase()] || '#58CC02'
+              const age = [pet.age_years > 0 ? `${pet.age_years}y` : '', pet.age_months > 0 ? `${pet.age_months}m` : ''].filter(Boolean).join(' ') || '?'
+              return (
+                <Link key={pet.id} href={pet.id.startsWith('demo') ? '/adopt' : `/pet/${pet.id}`} style={{ textDecoration: 'none' }}>
+                  <div style={{ background: '#FFFFFF', borderRadius: 16, border: '2px solid #1A1A1A', overflow: 'hidden', boxShadow: '4px 4px 0px #1A1A1A' }}>
+                   <div style={{ height: isMobile ? 200 : 240, background: `linear-gradient(135deg, ${color}25, ${color}50)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 52 : 72, position: 'relative', borderBottom: '2px solid #1A1A1A' }}>
+                      {pet.images && pet.images.length > 0 ? <img src={pet.images[0]} alt={pet.pet_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#F9FAFB' }} /> : emoji}
+                      <div style={{ position: 'absolute', top: 8, left: 8, background: pet.status === 'adopted' ? '#FF6B9D' : '#fff', color: pet.status === 'adopted' ? '#fff' : '#1A1A1A', borderRadius: 999, fontSize: 10, fontWeight: 800, padding: '3px 8px', border: '1.5px solid #1A1A1A' }}>
+  {pet.status === 'adopted' ? '🎉 ADOPTED' : pet.vaccinated ? '💉 Vaccinated' : `🐾 ${pet.species}`}
+</div>
+                    </div>
+                <div style={{ padding: isMobile ? '10px 12px' : '14px 16px' }}>
+                      <div style={{ fontWeight: 800, fontSize: isMobile ? 14 : 17, color: '#1A1A1A', marginBottom: 4 }}>{pet.pet_name}</div>
+                      <div style={{ color: '#6B7280', fontSize: isMobile ? 11 : 12, fontWeight: 500, textTransform: 'capitalize', fontFamily: "'DM Sans', sans-serif" }}>{pet.breed || pet.species} · {age}</div>
+                      <div style={{ fontSize: isMobile ? 11 : 12, color: '#6B7280', fontWeight: 600, marginTop: 4 }}>📍 {pet.location}</div>
+                    </div>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      {/* FULL WIDTH AUTO SCROLLER BANNER */}
+      <div style={{ width: '100%', borderBottom: '3px solid #1A1A1A' }}>
+        <AutoScroller />
+      </div>
+
+      {/* HOW IT WORKS: plain list, no heading tag so the page outline is unchanged */}
+      <div style={{ background: '#FFFBEB', borderBottom: '2px solid #E5E7EB', padding: isMobile ? '20px 16px' : '28px 28px' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <p style={{ margin: '0 0 12px', fontSize: 12, fontWeight: 900, letterSpacing: 1, textTransform: 'uppercase', color: '#1A1A1A' }}>How it works · कसरी काम गर्छ</p>
+          <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: isMobile ? 10 : 16 }}>
+            {[
+              ['1', 'Browse', 'See reviewed pets, or report a lost or found pet.', 'पाल्तु जनावर हेर्नुहोस् वा हराएको रिपोर्ट गर्नुहोस्'],
+              ['2', 'Connect', 'Contact the owner or apply on the pet page.', 'मालिकसँग सम्पर्क गर्नुहोस् वा आवेदन दिनुहोस्'],
+              ['3', 'Bring them home', 'Meet the pet. Adoption is always free.', 'भेट्नुहोस्। पाल्न लिनु सधैं निःशुल्क'],
+            ].map(([n, t, d, ne]) => (
+              <li key={n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: '#fff', border: '2px solid #1A1A1A', borderRadius: 14, padding: '12px 14px', boxShadow: '3px 3px 0px #1A1A1A' }}>
+                <span aria-hidden="true" style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 999, background: '#58CC02', color: '#1A1A1A', border: '2px solid #1A1A1A', fontWeight: 900, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontWeight: 900, fontSize: 15, color: '#1A1A1A' }}>{t}</span>
+                  <span style={{ display: 'block', fontSize: 13, color: '#4B5563', lineHeight: 1.5, fontWeight: 500 }}>{d}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: '#6B7280', lineHeight: 1.5, marginTop: 2 }}>{ne}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
 {/* URGENT LOST PETS */}
 {urgentLostPets && urgentLostPets.length > 0 && (
-  <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '24px 16px 0' : '24px 28px 0' }}>
+  <div data-section="urgent_lost" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '24px 16px 0' : '24px 28px 0' }}>
     <div style={{ marginBottom: 16 }}>
       <span style={{ background: '#D92D20', color: '#fff', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #1A1A1A' }}>🔴 URGENT — LOST PETS</span>
     </div>
@@ -575,7 +611,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
 
 {/* FEATURED LOST & FOUND — paid featured reports, directly under Urgent */}
 {featuredLostPets && featuredLostPets.length > 0 && (
-  <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '60px 28px 0' }}>
+  <div data-section="featured_lost" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '60px 28px 0' }}>
     <div style={{ marginBottom: 24 }}>
       <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>⭐ Featured</span>
       <h2 style={{ fontSize: isMobile ? 26 : 34, fontWeight: 900, color: '#1A1A1A', margin: 0, letterSpacing: -0.5 }}>Featured Lost & Found</h2>
@@ -614,145 +650,9 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
   </div>
 )}
 
-{/* STAR FEATURED PETS */}
-{starPets && starPets.length > 0 && (
-  <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '60px 28px 0' }}>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
-      <div>
-        <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>⭐ Featured</span>
-        <h2 style={{ fontSize: isMobile ? 26 : 34, fontWeight: 900, color: '#1A1A1A', margin: 0, letterSpacing: -0.5 }}>Featured Pets</h2>
-        <p style={{ color: '#6B7280', margin: '6px 0 0', fontSize: isMobile ? 13 : 14, fontWeight: 500, fontFamily: "'DM Sans', sans-serif" }}>Hand-picked pets looking for their forever home</p>
-      </div>
-    </div>
-    <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))', gap: isMobile ? 12 : 20 }}>
-      {starPets.map(pet => {
-        const emoji = speciesEmoji[pet.species?.toLowerCase()] || '🐾'
-        const color = speciesColor[pet.species?.toLowerCase()] || '#58CC02'
-        return (
-          <Link key={pet.id} href={`/pet/${pet.id}`} style={{ textDecoration: 'none' }}>
-            <div style={{ background: '#FFFFFF', borderRadius: 16, border: '3px solid #FFD23F', overflow: 'hidden', boxShadow: '4px 4px 0px #B45309' }}>
-              <div style={{ height: isMobile ? 200 : 260, background: `linear-gradient(135deg, ${color}25, ${color}50)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 52 : 72, position: 'relative', borderBottom: '3px solid #FFD23F' }}>
-                {pet.images && pet.images.length > 0 ? <img src={pet.images[0]} alt={pet.pet_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#FFFBEB' }} /> : emoji}
-                <div style={{ position: 'absolute', top: 8, left: 8, background: '#FFD23F', color: '#1A1A1A', borderRadius: 999, fontSize: 10, fontWeight: 900, padding: '3px 10px', border: '1.5px solid #1A1A1A' }}>⭐ Featured</div>
-              </div>
-              <div style={{ padding: isMobile ? '10px 12px' : '14px 16px' }}>
-                <div style={{ fontWeight: 900, fontSize: isMobile ? 14 : 17, color: '#1A1A1A', marginBottom: 2 }}>{pet.pet_name}</div>
-                <div style={{ fontSize: isMobile ? 11 : 13, color: '#6B7280', fontWeight: 600 }}>{pet.breed || pet.species} · {[pet.age_years > 0 ? `${pet.age_years}y` : '', pet.age_months > 0 ? `${pet.age_months}m` : ''].filter(Boolean).join(' ') || '?'} · {pet.gender}</div>
-                <div style={{ fontSize: isMobile ? 10 : 12, color: '#9CA3AF', marginTop: 2, fontWeight: 500 }}>📍 {pet.location}</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTop: '1.5px dashed #FFD23F' }}>
-                  <span style={{ background: '#FFD23F', color: '#1A1A1A', fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>FREE Adoption</span>
-                  <span style={{ background: '#1A1A1A', color: '#FFD23F', fontSize: 10, fontWeight: 800, padding: '3px 10px', borderRadius: 999 }}>View →</span>
-                </div>
-              </div>
-            </div>
-          </Link>
-        )
-      })}
-    </div>
-  </div>
-)}
-        {/* FEATURED PETS */}
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '60px 28px 0' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
-            <div>
-              <span style={{ background: '#58CC02', color: '#1a1a1a', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 800, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #166534' }}> Available Now</span>
-              <h2 style={{ fontSize: isMobile ? 26 : 34, fontWeight: 900, color: '#1A1A1A', margin: 0, letterSpacing: -0.5 }}>Pets Waiting for You</h2>
-              <p style={{ color: '#6B7280', margin: '6px 0 0', fontSize: isMobile ? 13 : 14, fontWeight: 500, fontFamily: "'DM Sans', sans-serif" }}>All reviewed & approved · Adoption is always free</p>
-            </div>
-            <Link href="/adopt" style={{ background: '#fff', color: '#1A1A1A', padding: '10px 18px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 13, fontWeight: 700, textDecoration: 'none', boxShadow: '3px 3px 0px #1A1A1A', display: 'inline-block' }}>View All →</Link>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: isMobile ? 12 : 20 }}>
-            {petsToShow.map(pet => {
-              const emoji = speciesEmoji[pet.species?.toLowerCase()] || '🐾'
-              const color = speciesColor[pet.species?.toLowerCase()] || '#58CC02'
-              const age = [pet.age_years > 0 ? `${pet.age_years}y` : '', pet.age_months > 0 ? `${pet.age_months}m` : ''].filter(Boolean).join(' ') || '?'
-              return (
-                <Link key={pet.id} href={pet.id.startsWith('demo') ? '/adopt' : `/pet/${pet.id}`} style={{ textDecoration: 'none' }}>
-                  <div style={{ background: '#FFFFFF', borderRadius: 16, border: '2px solid #1A1A1A', overflow: 'hidden', boxShadow: '4px 4px 0px #1A1A1A' }}>
-                   <div style={{ height: isMobile ? 200 : 240, background: `linear-gradient(135deg, ${color}25, ${color}50)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 52 : 72, position: 'relative', borderBottom: '2px solid #1A1A1A' }}>
-                      {pet.images && pet.images.length > 0 ? <img src={pet.images[0]} alt={pet.pet_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#F9FAFB' }} /> : emoji}
-                      <div style={{ position: 'absolute', top: 8, left: 8, background: pet.status === 'adopted' ? '#FF6B9D' : '#fff', color: pet.status === 'adopted' ? '#fff' : '#1A1A1A', borderRadius: 999, fontSize: 10, fontWeight: 800, padding: '3px 8px', border: '1.5px solid #1A1A1A' }}>
-  {pet.status === 'adopted' ? '🎉 ADOPTED' : pet.vaccinated ? '💉 Vaccinated' : `🐾 ${pet.species}`}
-</div>
-                    </div>
-                <div style={{ padding: isMobile ? '10px 12px' : '14px 16px' }}>
-                      <div style={{ fontWeight: 800, fontSize: isMobile ? 14 : 17, color: '#1A1A1A', marginBottom: 4 }}>{pet.pet_name}</div>
-                      <div style={{ color: '#6B7280', fontSize: isMobile ? 11 : 12, fontWeight: 500, textTransform: 'capitalize', fontFamily: "'DM Sans', sans-serif" }}>{pet.breed || pet.species} · {age}</div>
-                      <div style={{ fontSize: isMobile ? 11 : 12, color: '#6B7280', fontWeight: 600, marginTop: 4 }}>📍 {pet.location}</div>
-                    </div>
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-{/* STAR FEATURED WALKER */}
-{starWalker && (
-  <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
-    <div style={{ marginBottom: 20 }}>
-      <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>⭐ Featured Sitter</span>
-      <h2 style={{ fontSize: isMobile ? 22 : 28, fontWeight: 900, color: '#1A1A1A', margin: 0 }}>Top Rated Pet Sitter</h2>
-    </div>
-    <a href={`/walker/${starWalker.id}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-      <div style={{ background: '#FFFBEB', borderRadius: 20, border: '3px solid #FFD23F', overflow: 'hidden', boxShadow: '5px 5px 0px #B45309', display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}>
-        <div style={{ width: isMobile ? '100%' : 220, height: isMobile ? 200 : 220, background: 'linear-gradient(135deg, #FFD23F25, #FFD23F50)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 64, flexShrink: 0, borderRight: isMobile ? 'none' : '3px solid #FFD23F', borderBottom: isMobile ? '3px solid #FFD23F' : 'none' }}>
-          {starWalker.profile_photo ? <img src={starWalker.profile_photo} alt={starWalker.full_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#FFFBEB' }} /> : '🌟'}
-        </div>
-        <div style={{ padding: isMobile ? '16px' : '24px', flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-            <div style={{ fontWeight: 900, fontSize: isMobile ? 18 : 22, color: '#1A1A1A' }}>{starWalker.full_name}</div>
-            <span style={{ background: '#FFD23F', color: '#1A1A1A', fontSize: 10, fontWeight: 900, padding: '3px 10px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>⭐ Featured</span>
-          </div>
-          <div style={{ fontSize: isMobile ? 13 : 14, color: '#6B7280', fontWeight: 600, marginBottom: 6 }}>{starWalker.services === 'Both' ? '🦮 Dog Walking & 🛋️ Pet Sitting' : starWalker.services}</div>
-          <div style={{ fontSize: isMobile ? 12 : 13, color: '#9CA3AF', fontWeight: 500, marginBottom: 12 }}>📍 {starWalker.city || starWalker.area}{starWalker.locality ? ` · ${starWalker.locality}` : ''}</div>
-          <div style={{ fontSize: isMobile ? 13 : 14, color: '#374151', lineHeight: 1.6, marginBottom: 16, fontWeight: 500 }}>{starWalker.experience?.substring(0, 120)}{starWalker.experience?.length > 120 ? '...' : ''}</div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <span style={{ background: '#E8F9ED', color: '#166534', fontSize: 12, fontWeight: 700, padding: '5px 12px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>🪪 ID Verified</span>
-            <span style={{ background: '#fff', color: '#1A1A1A', fontSize: 12, fontWeight: 700, padding: '5px 12px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>From NPR 300/walk · NPR 700/day</span>
-            <span style={{ background: '#1A1A1A', color: '#FFD23F', fontSize: 12, fontWeight: 800, padding: '5px 14px', borderRadius: 999 }}>View Profile →</span>
-          </div>
-        </div>
-      </div>
-    </a>
-  </div>
-)}
-{/* FEATURED WALKERS & SITTERS */}
-        {featuredWalkers.length > 0 && (
-          <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
-              <div>
-                <span style={{ background: '#38BDF8', color: '#fff', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 800, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #1A1A1A' }}>🦮 Verified</span>
-                <h2 style={{ fontSize: isMobile ? 26 : 34, fontWeight: 900, color: '#1A1A1A', margin: 0, letterSpacing: -0.5 }}>Dog Walkers & Pet Sitters</h2>
-                <p style={{ color: '#6B7280', margin: '6px 0 0', fontSize: isMobile ? 13 : 14, fontWeight: 500 }}>Nagarik App verified · Available across Kathmandu Valley</p>
-              </div>
-              <Link href="/walk-sit" style={{ background: '#fff', color: '#1A1A1A', padding: '10px 18px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 13, fontWeight: 700, textDecoration: 'none', boxShadow: '3px 3px 0px #1A1A1A', display: 'inline-block' }}>View All →</Link>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))', gap: isMobile ? 10 : 20, width: '100%', minWidth: 0 }}>
-                  {featuredWalkers.map(w => (
-<a key={w.id} href={`/walker/${w.id}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-                  <div style={{ background: '#FFFFFF', borderRadius: 16, border: '2px solid #1A1A1A', overflow: 'hidden', boxShadow: '4px 4px 0px #1A1A1A', display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ height: isMobile ? 200 : 240, background: w.services?.includes('Sitting') ? 'linear-gradient(135deg, #FF6B9D25, #FF6B9D50)' : 'linear-gradient(135deg, #38BDF825, #38BDF850)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 40 : 52, borderBottom: '2px solid #1A1A1A', position: 'relative' }}>
-                      {w.profile_photo ? <img src={w.profile_photo} alt={w.full_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#F9FAFB' }} /> : w.services?.includes('Sitting') ? '🛋️' : '🦮'}
-                      <div style={{ position: 'absolute', top: 8, left: 8, background: '#58CC02', color: '#fff', fontSize: 9, fontWeight: 900, padding: '2px 7px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>🪪 ID Verified</div>
-                    </div>
-                    <div style={{ padding: isMobile ? '10px 12px' : '14px 16px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                      <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 16, color: '#1A1A1A', marginBottom: 2 }}>{w.full_name}</div>
-                      <div style={{ fontSize: isMobile ? 11 : 13, color: '#6B7280', fontWeight: 600 }}>{w.services === 'Both' || w.services?.includes('Both') ? '🦮 Dog Walking & 🛋️ Pet Sitting' : w.services}</div>
-                      <div style={{ fontSize: isMobile ? 10 : 12, color: '#9CA3AF', marginTop: 2, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>📍 {w.area}</div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, paddingTop: 8, borderTop: '1.5px dashed #E5E7EB' }}>
-                        <span style={{ fontWeight: 900, color: '#58CC02', fontSize: isMobile ? 12 : 14 }}>From NPR 300/walk · NPR 700/day</span>
-                        <span style={{ background: '#38BDF8', color: '#fff', fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>View Profile</span>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
 {/* LOST & FOUND PANEL */}
         {lostFoundPets.length > 0 && (
-          <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
+          <div data-section="recent_lost_found" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
               <div>
                 <span style={{ background: '#FF6B9D', color: '#fff', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 800, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #1A1A1A' }}>🔍 Help Reunite</span>
@@ -818,8 +718,87 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
                   </div>
         </div>}
 
+        {/* LOST & FOUND */}
+        <div data-section="lost_found_cta" style={{ maxWidth: 1200, margin: '24px auto 0', padding: isMobile ? '0 16px 0 16px' : '0 28px' }}>
+          <div style={{ background: '#FFF0F6', borderRadius: 20, padding: isMobile ? '28px 20px' : '40px 48px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center', justifyContent: 'space-between', gap: isMobile ? 20 : 32, border: '3px solid #1A1A1A', boxShadow: '5px 5px 0px #1A1A1A', flexWrap: 'wrap' }}>
+            <div>
+              <div style={{ fontSize: 32, marginBottom: 8 }}>🔍</div>
+              <h3 style={{ fontSize: isMobile ? 20 : 24, fontWeight: 900, margin: '0 0 6px', color: '#1A1A1A' }}>Lost or Found a Pet?</h3>
+              <p style={{ color: '#6B7280', margin: 0, fontSize: isMobile ? 13 : 14, fontWeight: 500, fontFamily: "'DM Sans', sans-serif" }}>Our community reunites pets with their families across Nepal.</p>
+            </div>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <Link href="/lost-found" style={{ background: '#FF6B9D', color: '#fff', padding: '12px 20px', borderRadius: 12, fontSize: 13, fontWeight: 800, textDecoration: 'none', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A', display: 'inline-block' }}>🔴 I Lost My Pet</Link>
+              <Link href="/lost-found" style={{ background: '#58CC02', color: '#fff', padding: '12px 20px', borderRadius: 12, fontSize: 13, fontWeight: 800, textDecoration: 'none', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #166534', display: 'inline-block' }}>🟢 I Found a Pet</Link>
+            </div>
+          </div>
+        </div>
+
+{/* STAR FEATURED WALKER */}
+{starWalker && (
+  <div data-section="featured_walker" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
+    <div style={{ marginBottom: 20 }}>
+      <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 900, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}>⭐ Featured Sitter</span>
+      <h2 style={{ fontSize: isMobile ? 22 : 28, fontWeight: 900, color: '#1A1A1A', margin: 0 }}>Top Rated Pet Sitter</h2>
+    </div>
+    <a href={`/walker/${starWalker.id}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
+      <div style={{ background: '#FFFBEB', borderRadius: 20, border: '3px solid #FFD23F', overflow: 'hidden', boxShadow: '5px 5px 0px #B45309', display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}>
+        <div style={{ width: isMobile ? '100%' : 220, height: isMobile ? 200 : 220, background: 'linear-gradient(135deg, #FFD23F25, #FFD23F50)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 64, flexShrink: 0, borderRight: isMobile ? 'none' : '3px solid #FFD23F', borderBottom: isMobile ? '3px solid #FFD23F' : 'none' }}>
+          {starWalker.profile_photo ? <img src={starWalker.profile_photo} alt={starWalker.full_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#FFFBEB' }} /> : '🌟'}
+        </div>
+        <div style={{ padding: isMobile ? '16px' : '24px', flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+            <div style={{ fontWeight: 900, fontSize: isMobile ? 18 : 22, color: '#1A1A1A' }}>{starWalker.full_name}</div>
+            <span style={{ background: '#FFD23F', color: '#1A1A1A', fontSize: 10, fontWeight: 900, padding: '3px 10px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>⭐ Featured</span>
+          </div>
+          <div style={{ fontSize: isMobile ? 13 : 14, color: '#6B7280', fontWeight: 600, marginBottom: 6 }}>{starWalker.services === 'Both' ? '🦮 Dog Walking & 🛋️ Pet Sitting' : starWalker.services}</div>
+          <div style={{ fontSize: isMobile ? 12 : 13, color: '#9CA3AF', fontWeight: 500, marginBottom: 12 }}>📍 {starWalker.city || starWalker.area}{starWalker.locality ? ` · ${starWalker.locality}` : ''}</div>
+          <div style={{ fontSize: isMobile ? 13 : 14, color: '#374151', lineHeight: 1.6, marginBottom: 16, fontWeight: 500 }}>{starWalker.experience?.substring(0, 120)}{starWalker.experience?.length > 120 ? '...' : ''}</div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <span style={{ background: '#E8F9ED', color: '#166534', fontSize: 12, fontWeight: 700, padding: '5px 12px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>🪪 ID Verified</span>
+            <span style={{ background: '#fff', color: '#1A1A1A', fontSize: 12, fontWeight: 700, padding: '5px 12px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>From NPR 300/walk · NPR 700/day</span>
+            <span style={{ background: '#1A1A1A', color: '#FFD23F', fontSize: 12, fontWeight: 800, padding: '5px 14px', borderRadius: 999 }}>View Profile →</span>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+)}
+{/* FEATURED WALKERS & SITTERS */}
+        {featuredWalkers.length > 0 && (
+          <div data-section="walkers" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
+              <div>
+                <span style={{ background: '#38BDF8', color: '#fff', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 800, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #1A1A1A' }}>🦮 Verified</span>
+                <h2 style={{ fontSize: isMobile ? 26 : 34, fontWeight: 900, color: '#1A1A1A', margin: 0, letterSpacing: -0.5 }}>Dog Walkers & Pet Sitters</h2>
+                <p style={{ color: '#6B7280', margin: '6px 0 0', fontSize: isMobile ? 13 : 14, fontWeight: 500 }}>Nagarik App verified · Available across Kathmandu Valley</p>
+              </div>
+              <Link href="/walk-sit" style={{ background: '#fff', color: '#1A1A1A', padding: '10px 18px', borderRadius: 12, border: '2px solid #1A1A1A', fontSize: 13, fontWeight: 700, textDecoration: 'none', boxShadow: '3px 3px 0px #1A1A1A', display: 'inline-block' }}>View All →</Link>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))', gap: isMobile ? 10 : 20, width: '100%', minWidth: 0 }}>
+                  {featuredWalkers.map(w => (
+<a key={w.id} href={`/walker/${w.id}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
+                  <div style={{ background: '#FFFFFF', borderRadius: 16, border: '2px solid #1A1A1A', overflow: 'hidden', boxShadow: '4px 4px 0px #1A1A1A', display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ height: isMobile ? 200 : 240, background: w.services?.includes('Sitting') ? 'linear-gradient(135deg, #FF6B9D25, #FF6B9D50)' : 'linear-gradient(135deg, #38BDF825, #38BDF850)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 40 : 52, borderBottom: '2px solid #1A1A1A', position: 'relative' }}>
+                      {w.profile_photo ? <img src={w.profile_photo} alt={w.full_name} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#F9FAFB' }} /> : w.services?.includes('Sitting') ? '🛋️' : '🦮'}
+                      <div style={{ position: 'absolute', top: 8, left: 8, background: '#58CC02', color: '#fff', fontSize: 9, fontWeight: 900, padding: '2px 7px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>🪪 ID Verified</div>
+                    </div>
+                    <div style={{ padding: isMobile ? '10px 12px' : '14px 16px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                      <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 16, color: '#1A1A1A', marginBottom: 2 }}>{w.full_name}</div>
+                      <div style={{ fontSize: isMobile ? 11 : 13, color: '#6B7280', fontWeight: 600 }}>{w.services === 'Both' || w.services?.includes('Both') ? '🦮 Dog Walking & 🛋️ Pet Sitting' : w.services}</div>
+                      <div style={{ fontSize: isMobile ? 10 : 12, color: '#9CA3AF', marginTop: 2, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>📍 {w.area}</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, paddingTop: 8, borderTop: '1.5px dashed #E5E7EB' }}>
+                        <span style={{ fontWeight: 900, color: '#58CC02', fontSize: isMobile ? 12 : 14 }}>From NPR 300/walk · NPR 700/day</span>
+                        <span style={{ background: '#38BDF8', color: '#fff', fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 999, border: '1.5px solid #1A1A1A' }}>View Profile</span>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
         {/* FEATURED VETS */}
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
+        <div data-section="vets" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
             <div>
               <span style={{ background: '#FFD23F', color: '#1A1A1A', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 800, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #B45309' }}> Top Rated</span>
@@ -863,23 +842,39 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
         </div>
 
 
-        {/* LOST & FOUND */}
-        <div style={{ maxWidth: 1200, margin: '24px auto 0', padding: isMobile ? '0 16px 0 16px' : '0 28px' }}>
-          <div style={{ background: '#FFF0F6', borderRadius: 20, padding: isMobile ? '28px 20px' : '40px 48px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center', justifyContent: 'space-between', gap: isMobile ? 20 : 32, border: '3px solid #1A1A1A', boxShadow: '5px 5px 0px #1A1A1A', flexWrap: 'wrap' }}>
-            <div>
-              <div style={{ fontSize: 32, marginBottom: 8 }}>🔍</div>
-              <h3 style={{ fontSize: isMobile ? 20 : 24, fontWeight: 900, margin: '0 0 6px', color: '#1A1A1A' }}>Lost or Found a Pet?</h3>
-              <p style={{ color: '#6B7280', margin: 0, fontSize: isMobile ? 13 : 14, fontWeight: 500, fontFamily: "'DM Sans', sans-serif" }}>Our community reunites pets with their families across Nepal.</p>
-            </div>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <Link href="/lost-found" style={{ background: '#FF6B9D', color: '#fff', padding: '12px 20px', borderRadius: 12, fontSize: 13, fontWeight: 800, textDecoration: 'none', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #1A1A1A', display: 'inline-block' }}>🔴 I Lost My Pet</Link>
-              <Link href="/lost-found" style={{ background: '#58CC02', color: '#fff', padding: '12px 20px', borderRadius: 12, fontSize: 13, fontWeight: 800, textDecoration: 'none', border: '2.5px solid #1A1A1A', boxShadow: '3px 3px 0px #166534', display: 'inline-block' }}>🟢 I Found a Pet</Link>
-            </div>
-          </div>
-        </div>
-
+{/* LIST YOUR BUSINESS (moved from hero, next to the vet directory) */}
+<div data-section="list_business" style={{ maxWidth: 1200, margin: '24px auto 0', padding: isMobile ? '0 16px' : '0 28px' }}>
+<Link href="/list-business" className="hp-cta hp-cta-biz">
+  <span className="hp-cta-title">List Your Business</span>
+  <span className="hp-cta-sub">Vets, pet shops and groomers. Free page.</span>
+  <span className="hp-cta-ne">तपाईंको business को FREE page बनाउनुहोस्</span>
+  <span className="hp-cta-go" style={{ background: '#38BDF8' }}>List Your Page Free →</span>
+  {FOUNDING_OFFER_ACTIVE && <span className="hp-cta-offer">First 30 get Verified free for 3 months</span>}
+</Link>
+</div>
+{/* ABOUT HAMROPETS (moved from hero) */}
+<div data-section="about" style={{ maxWidth: 860, margin: '0 auto', padding: isMobile ? '40px 16px 0' : '56px 28px 0' }}>
+<div style={{ background: '#FAFAFA', border: '2px solid #1A1A1A', borderRadius: 16, padding: '16px 20px', marginBottom: 0, boxShadow: '3px 3px 0px #1A1A1A' }}>
+  <p style={{ color: '#374151', fontSize: isMobile ? 13 : 15, lineHeight: 1.7, fontWeight: 500, margin: '0 0 14px', fontFamily: "'DM Sans', sans-serif" }}>
+    <strong style={{ color: '#1A1A1A' }}>HamroPets</strong> is Nepal's first dedicated pet services platform presented by <strong style={{ color: '#1A1A1A' }}>Adopt a Dog Nepal</strong> — a nonprofit since April 2018 that has rehomed over <span style={{ background: '#FFD23F', padding: '1px 6px', borderRadius: 4, fontWeight: 800, color: '#1A1A1A' }}>1000+ pets</span> across Nepal. All adoptions are <span style={{ background: '#E8F9ED', padding: '1px 6px', borderRadius: 4, fontWeight: 800, color: '#166534' }}>100% free</span>.
+  </p>
+  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    {[
+      ['🐾', 'Free Pet Adoption'],
+      ['🪪', 'ID-Verified Walkers · NPR 300/walk'],
+      ['🏡', 'Cage-Free Sitting · NPR 700/day'],
+      ['🏥', 'Vet Directory · KTM Valley'],
+      ['🔍', 'Lost & Found Pets'],
+    ].map(([emoji, label]) => (
+      <span key={label} style={{ background: '#fff', border: '1.5px solid #1A1A1A', borderRadius: 999, padding: '5px 12px', fontSize: isMobile ? 11 : 12, fontWeight: 700, color: '#1A1A1A', display: 'inline-flex', alignItems: 'center', gap: 5, boxShadow: '1.5px 1.5px 0px #1A1A1A' }}>
+        {emoji} {label}
+      </span>
+    ))}
+  </div>
+</div>            
+</div>
 {/* FOUNDER BIO */}
-<div style={{ background: '#FAFAFA', borderTop: '3px solid #1A1A1A', borderBottom: '3px solid #1A1A1A', padding: isMobile ? '40px 16px' : '56px 28px' }}>
+<div data-section="founder" style={{ background: '#FAFAFA', borderTop: '3px solid #1A1A1A', borderBottom: '3px solid #1A1A1A', padding: isMobile ? '40px 16px' : '56px 28px' }}>
   <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 28 : 48, alignItems: 'flex-start' }}>
     <div style={{ flexShrink: 0, width: isMobile ? 100 : 140, height: isMobile ? 100 : 140, borderRadius: 20, overflow: 'hidden', border: '3px solid #1A1A1A', boxShadow: '5px 5px 0px #1A1A1A' }}>
       <img src="https://media.hamropets.com/Remove_airbud_from_ear_20261011220355.jpg" alt="Avash Shrestha — Founder" style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', background: '#f0f0f0', display: 'block' }} />
@@ -940,7 +935,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
 </div>
 
 {/* 2. SUPPORT & DONATE */}
-<div
+<div data-section="donate"
   style={{
     width: '100%',
     maxWidth: '100%',
@@ -1059,7 +1054,7 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
 </div>
 
 {/* 3. FOLLOW US (Social Media) */}
-<div style={{ maxWidth: 1200, margin: '24px auto 0', padding: isMobile ? '0 16px 0 16px' : '0 28px' }}>
+<div data-section="follow" style={{ maxWidth: 1200, margin: '24px auto 0', padding: isMobile ? '0 16px 0 16px' : '0 28px' }}>
   <div style={{ marginBottom: 24, textAlign: 'center' }}>
     <span style={{ background: '#1A1A1A', color: '#fff', padding: '5px 14px', borderRadius: 999, fontSize: 12, fontWeight: 800, display: 'inline-block', marginBottom: 10, border: '2px solid #1A1A1A', boxShadow: '2px 2px 0px #555' }}>📱 Follow Us</span>
     <h2 style={{ fontSize: isMobile ? 24 : 32, fontWeight: 900, color: '#1A1A1A', margin: 0 }}>Follow Adopt a Dog Nepal</h2>
@@ -1187,6 +1182,26 @@ export default function Home({ featuredLostPets, featuredPets,featuredVets, feat
     </div>
   </div>
 </div>
+      {/* SWOR AI PROMO: moved to the end of the page so it does not pull adopters away. Set SWOR_BANNER_VIDEO to an mp4 path in /public to add a looping clip behind the text. */}
+      <div data-section="swor_promo" className="hp-swor" style={{ borderBottom: '3px solid #1A1A1A' }}>
+        {SWOR_BANNER_VIDEO && (
+          <video className="hp-swor-video" autoPlay muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} poster={SWOR_BANNER_POSTER || undefined}>
+            <source src={SWOR_BANNER_VIDEO} type="video/mp4" />
+          </video>
+        )}
+        <div className="hp-swor-inner" style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '26px 16px' : '34px 28px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', justifyContent: 'space-between', gap: isMobile ? 18 : 32, position: 'relative', zIndex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 16 : 22, minWidth: 0 }}>
+            <div aria-hidden="true" className="hp-wave hp-wave-lg"><span /><span /><span /><span /><span /><span /><span /></div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 11, fontWeight: 800, color: '#FFD23F', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>Also from us</div>
+              <h3 style={{ margin: 0, fontSize: isMobile ? 21 : 28, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.2 }}>Swor AI: the Nepali voice behind our pet videos</h3>
+              <p style={{ margin: '6px 0 0', fontSize: isMobile ? 14 : 16, color: '#E5E7EB', fontWeight: 500, lineHeight: 1.5 }}>Turn any text into a natural Nepali voiceover in seconds.</p>
+            </div>
+          </div>
+          <a href="https://sworai.com/?utm_source=hamropets&utm_medium=homepage_banner&utm_campaign=cross_promo" target="_blank" rel="noopener" className="hp-promo-btn hp-swor-btn" style={{ flexShrink: 0, textAlign: 'center', background: '#FF6B35', color: '#1A1A1A', padding: '14px 28px', minHeight: 52, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, fontSize: isMobile ? 16 : 17, fontWeight: 900, textDecoration: 'none', border: '2.5px solid #1A1A1A', whiteSpace: 'nowrap' }}>Try Swor AI <span className="hp-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
 {/* FOOTER */}
         <footer style={{ background: '#FFFFFF', marginTop: isMobile ? 48 : 72, padding: isMobile ? '40px 16px 28px' : '56px 28px 36px', borderTop: '3px solid #1A1A1A' }}>
           <div style={{ maxWidth: 1200, margin: '0 auto' }}>

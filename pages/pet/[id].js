@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import { trackOnce } from '../../lib/analytics'
 import { createClient } from '@supabase/supabase-js'
 import ShareBar from '../../components/ShareBar'
 import { hidesContact as tierHidesContact } from '../../lib/privacy'
@@ -60,6 +61,15 @@ function renderDescription(text, fontSize) {
 }
 
 export default function PetDetail({ pet }) {
+  // GA: one view per pet per visit. Only species, status and listing tier (no names or contacts).
+  useEffect(() => {
+    if (!pet || !pet.id) return
+    trackOnce(`pet_view_${pet.id}`, 'pet_profile_view', {
+      species: String(pet.species || 'unknown').toLowerCase().slice(0, 20),
+      status: pet.status || 'unknown',
+      listing_tier: pet.boost_tier || 'free',
+    })
+  }, [pet && pet.id])
   const [isMobile, setIsMobile] = useState(false)
   const [activePhoto, setActivePhoto] = useState(0)
 

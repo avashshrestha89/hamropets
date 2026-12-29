@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto'
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
+import { isSameSite, VIDEO_MAGIC, clientIp, createRateLimiter } from '../../lib/uploadGuard'
+import { isAdmin } from '../../lib/adminAuth'
 
 // Media lives in Cloudflare R2 (S3 compatible), served publicly from R2_PUBLIC_URL.
 const r2 = new S3Client({
@@ -51,6 +53,9 @@ const MAGIC_BYTE_CHECKS = {
     hasBytes(buffer, 0, [0x52, 0x49, 0x46, 0x46]) && hasBytes(buffer, 8, [0x57, 0x45, 0x42, 0x50]),
 }
 
+// 20 uploads per visitor per 10 minutes (a pet listing uses up to about 6). Admins are not limited.
+const uploadLimiter = createRateLimiter({ limit: 20, windowMs: 10 * 60 * 1000 })
+
 const estimateDecodedBytes = (base64Data) => {
   const padding = base64Data.endsWith('==') ? 2 : base64Data.endsWith('=') ? 1 : 0
   return Math.floor((base64Data.length * 3) / 4) - padding
@@ -61,6 +66,20 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
+  // Only our own pages may upload, so other websites can't use our storage.
+  if (!isSameSite(req.headers)) {
+    return res.status(403).json({ error: 'Uploads are only allowed from HamroPets pages' })
+  }
+
+  const admin = isAdmin(req)
+  if (!admin) {
+    const rl = uploadLimiter(clientIp(req))
+    if (!rl.allowed) {
+      res.setHeader('Retry-After', String(rl.retryAfterSec))
+      return res.status(429).json({ error: 'Too many uploads. Please wait a few minutes and try again.' })
+    }
+  }
+
   const { file, folder, resourceType } = req.body || {}
 
   if (typeof file !== 'string' || !file) {
@@ -68,6 +87,9 @@ export default async function handler(req, res) {
   }
   if (typeof folder !== 'string' || !ALLOWED_FOLDERS.has(folder)) {
     return res.status(400).json({ error: 'Invalid folder' })
+  }
+  if (folder === 'admin' && !admin) {
+    return res.status(401).json({ error: 'Not authorised' })
   }
   if (resourceType !== undefined && typeof resourceType !== 'string') {
     return res.status(400).json({ error: 'Invalid resource type' })
@@ -93,7 +115,7 @@ export default async function handler(req, res) {
   try {
     const buffer = Buffer.from(base64Data, 'base64')
 
-    const matchesMagicBytes = MAGIC_BYTE_CHECKS[mimeType]
+    const matchesMagicBytes = MAGIC_BYTE_CHECKS[mimeType] || VIDEO_MAGIC[mimeType]
     if (matchesMagicBytes && !matchesMagicBytes(buffer)) {
       return res.status(400).json({ error: 'Unsupported file type' })
     }

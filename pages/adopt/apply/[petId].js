@@ -1,4 +1,4 @@
-import { trackEvent } from '../../../lib/analytics'
+import { trackEvent, trackOnce } from '../../../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -23,6 +23,10 @@ export async function getServerSideProps({ params }) {
 
 export default function AdoptApply({ pet }) {
   const [step, setStep] = useState(1)
+  // GA funnel: which step people reach (each step counted once per visit). Step 1 = form opened.
+  useEffect(() => {
+    trackOnce(`adopt_step_${step}`, step === 1 ? 'adoption_form_start' : 'adoption_form_step', { step })
+  }, [step])
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [isMobile, setIsMobile] = useState(false)

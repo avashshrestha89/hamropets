@@ -1,4 +1,4 @@
-import { trackEvent } from '../lib/analytics'
+import { trackEvent, trackOnce } from '../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -217,6 +217,10 @@ const TIERS = {
 export default function SubmitPet() {
   const [lang, setLang] = useState(null)
   const [step, setStep] = useState(0)
+  // GA funnel: step 1 = owner chose a language and started; later steps counted once each per visit.
+  useEffect(() => {
+    if (step >= 1) trackOnce(`submit_step_${step}`, step === 1 ? 'submit_pet_start' : 'submit_pet_step', { step })
+  }, [step])
   const [submitted, setSubmitted] = useState(false)
   const [paidSubmitted, setPaidSubmitted] = useState(false)
   const [uploading, setUploading] = useState(false)

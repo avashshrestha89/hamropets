@@ -3,18 +3,33 @@ import { Analytics } from '@vercel/analytics/react'
 import Head from 'next/head'
 import Script from 'next/script'
 import { useEffect } from 'react'
-import { trackEvent, linkEventFor } from '../lib/analytics'
+import { useRouter } from 'next/router'
+import { trackEvent, linkEventFor, sectionOf, safeLabel, resetPageGuard } from '../lib/analytics'
 
 // Google Analytics 4. Does nothing until NEXT_PUBLIC_GA_ID (e.g. G-XXXXXXXXXX) is set in Vercel.
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID
 
 export default function App({ Component, pageProps }) {
-  // Count every tap on a WhatsApp link, on any page, with one listener.
+  const router = useRouter()
+  // A new page view starts fresh "once" counters (form started, profile viewed...).
+  useEffect(() => {
+    const onRoute = () => resetPageGuard()
+    router.events.on('routeChangeComplete', onRoute)
+    return () => router.events.off('routeChangeComplete', onRoute)
+  }, [router.events])
+
+  // One listener for the whole site: WhatsApp and phone taps, plus marked buttons (data-cta).
+  // Only fixed labels are sent, never names, numbers or free text.
   useEffect(() => {
     const onClick = (e) => {
-      const a = e.target.closest && e.target.closest('a[href]')
+      const t = e.target
+      const a = t.closest && t.closest('a[href]')
       const name = a && linkEventFor(a.href)
-      if (name) trackEvent(name, { page_path: window.location.pathname })
+      const page_path = window.location.pathname
+      if (name) trackEvent(name, { page_path, section: sectionOf(a) })
+      const ctaEl = t.closest && t.closest('[data-cta]')
+      const cta = ctaEl && safeLabel(ctaEl.getAttribute('data-cta'))
+      if (cta) trackEvent('cta_click', { cta, page_path, section: sectionOf(ctaEl) })
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)

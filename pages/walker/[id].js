@@ -1,4 +1,4 @@
-import { trackEvent } from '../../lib/analytics'
+import { trackEvent, trackOnce } from '../../lib/analytics'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -56,7 +56,7 @@ function BookingForm({ walker, isMobile }) {
   if (!showForm) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <button onClick={() => setShowForm(true)} style={{ background: '#38BDF8', color: '#fff', padding: isMobile ? '14px' : '16px', borderRadius: 14, border: '2.5px solid #1A1A1A', fontSize: isMobile ? 15 : 16, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'center', boxShadow: '3px 3px 0px #1A1A1A', display: 'block', width: '100%' }}>
+        <button onClick={() => { trackOnce('book_walker_start', 'book_walker_start'); setShowForm(true) }} style={{ background: '#38BDF8', color: '#fff', padding: isMobile ? '14px' : '16px', borderRadius: 14, border: '2.5px solid #1A1A1A', fontSize: isMobile ? 15 : 16, fontWeight: 900, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'center', boxShadow: '3px 3px 0px #1A1A1A', display: 'block', width: '100%' }}>
           📅 Book {walker.full_name}
         </button>
         <div style={{ background: '#F0F8FF', borderRadius: 12, padding: '12px 16px', border: '1.5px solid #38BDF8', fontSize: 13, color: '#1A1A1A', fontWeight: 600, textAlign: 'center' }}>
