@@ -31,8 +31,10 @@ export default function App({ Component, pageProps }) {
       const cta = ctaEl && safeLabel(ctaEl.getAttribute('data-cta'))
       if (cta) trackEvent('cta_click', { cta, page_path, section: sectionOf(ctaEl) })
     }
-    document.addEventListener('click', onClick)
-    return () => document.removeEventListener('click', onClick)
+    // Capture phase: runs before buttons that call stopPropagation() (the Call / WhatsApp
+    // buttons on pet cards do, so the card link behind them doesn't open), which used to hide those taps.
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
   }, [])
   return (
     <>
