@@ -140,13 +140,13 @@ button {
 /* Homepage on phones (Dec 2026): shorter lists. Hidden cards stay in the page for search engines;
    each list has a "View All" link to the full page. */
 @media (max-width: 768px) {
-  [data-section="walkers"] > div[style*="display:grid"] > :nth-child(n+5),
-  [data-section="recent_lost_found"] > div[style*="display:grid"] > :nth-child(n+5) { display: none !important; }
+  [data-section="walkers"] > div[style*="grid-template-columns"] > :nth-child(n+5),
+  [data-section="recent_lost_found"] > div[style*="grid-template-columns"] > :nth-child(n+5) { display: none !important; }
   /* Follow us: one swipeable row instead of three tall cards */
-  [data-section="follow"] > div[style*="display:grid"] {
+  [data-section="follow"] > div[style*="grid-template-columns"] {
     display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px !important;
     margin: 0 -16px; padding: 4px 16px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
-  [data-section="follow"] > div[style*="display:grid"]::-webkit-scrollbar { display: none; }
-  [data-section="follow"] > div[style*="display:grid"] > * { flex: 0 0 82%; scroll-snap-align: start; }
+  [data-section="follow"] > div[style*="grid-template-columns"]::-webkit-scrollbar { display: none; }
+  [data-section="follow"] > div[style*="grid-template-columns"] > * { flex: 0 0 82%; scroll-snap-align: start; }
 }
